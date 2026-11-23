@@ -1,0 +1,22 @@
+<svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="no image avatar">
+  <!-- Tile (small radius) -->
+  <rect width="160" height="160" rx="5" fill="#E6F2EE"/>
+  <rect x="2" y="2" width="156" height="156" rx="4" fill="none" stroke="#D4E6DF"/>
+
+  <!-- Silhouette -->
+  <g fill="#6F7E7A">
+    <circle cx="80" cy="58" r="21"/>
+    <path d="M40 122c6-24 25-37 40-37s34 13 40 37H40z"/>
+  </g>
+
+  <!-- Label -->
+  <text x="80" y="146"
+        text-anchor="middle"
+        font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
+        font-size="13"
+        font-weight="600"
+        fill="#6F7E7A"
+        opacity="0.9">
+    no image
+  </text>
+</svg>
