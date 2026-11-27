@@ -5,11 +5,6 @@ export function cn(...inputs) {
     return twMerge(clsx(inputs));
 }
 
-export const functionOptions = [
-    { label: 'Dental assistant', value: 'Dental assistant' },
-    { label: 'Dental hygienist', value: 'Dental hygienist' },
-];
-
 export function valueUpdater(updaterOrValue, ref) {
     ref.value =
         typeof updaterOrValue === 'function'

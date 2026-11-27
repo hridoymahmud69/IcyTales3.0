@@ -1,16 +1,9 @@
 <?php
 
-use App\Http\Controllers\SuperAdmin\InquiryController;
 use App\Http\Controllers\RolePermission\PermissionController;
 use App\Http\Controllers\RolePermission\RoleController;
-use App\Http\Controllers\SuperAdmin\BooklingOverviewController;
 use App\Http\Controllers\SuperAdmin\DashboardController;
-use App\Http\Controllers\SuperAdmin\PracticeController;
 use App\Http\Controllers\SuperAdmin\SettingController;
-use App\Http\Controllers\SuperAdmin\SpecialistController;
-use App\Http\Controllers\SuperAdmin\BlogController;
-use App\Http\Controllers\SuperAdmin\ContactController;
-use App\Http\Controllers\SuperAdmin\FeedbackController;
 use App\Http\Controllers\SuperAdmin\UsersController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;

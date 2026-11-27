@@ -40,7 +40,6 @@ import {
     Command,
     LayoutDashboard,
     LogOut,
-    PieChart,
     Settings,
     Settings2,
     SquareTerminal,
@@ -116,13 +115,6 @@ const data = {
                     url: '#',
                 },
             ],
-        },
-    ],
-    pharmacies: [
-        {
-            name: 'Sales & Marketing',
-            url: '#',
-            icon: PieChart,
         },
     ],
     settings: [
