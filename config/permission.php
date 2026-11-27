@@ -26,6 +26,17 @@ return [
 
         'role' => Spatie\Permission\Models\Role::class,
 
+        /*
+         * Team model used by the "Teams" feature (unused while teams are disabled).
+         */
+        'team' => null,
+
+        /*
+         * Model used to resolve raw IDs passed to syncModels/attachModels/detachModels.
+         * If null, defaults to the guard's model.
+         */
+        'default_model' => null,
+
     ],
 
     'table_names' => [

@@ -1,1 +1,1 @@
-This is Dental Match App.
+Laravel starter template (Laravel 13, Inertia v3 + Vue 3, Spatie Permission, Pest).
