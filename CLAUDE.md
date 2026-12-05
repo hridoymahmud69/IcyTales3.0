@@ -87,6 +87,11 @@ Reusable storefront building blocks that already exist — **use them before wri
 | `ProductCard` | Product tiles; `variant="flat"` (on gradients) or `"raised"` (inset shadow) |
 | `CategoryCard`, `ProductCarousel`, `CarouselDots` | Category tiles, paged scroll-snap carousel, carousel dots |
 | `NewsletterSection`, `InstagramSection` | Shared bottom sections that repeat across many Figma pages |
+| `PageBanner` | Gradient title + breadcrumb pill at the top of every inner page. Props: `title`, `crumbs` (trail before the page, `[{label, route?}]`), `current` (last crumb if it differs from the title) |
+| `TeamMemberCard` | Circle portrait + name/role + social circles (About carousel, Team grid); data in `Composables/teamMembers.js` |
+| `LegalContent` | Document layout for Privacy / Terms (`heading`, `intro`, `sections`, `outro`) |
+| `ProductCarousel` props | `itemClass` (slide widths, default 4-up) and `dotsClass`; reuse it for any paged card row (e.g. reviews 3-up) |
+| `useCart()` | `addToCart(product)` for every product grid (toast until the cart routes exist) |
 
 ## 5. Design implementation rules (Figma → code)
 
@@ -193,8 +198,15 @@ Reusable storefront building blocks that already exist — **use them before wri
 |---|---|---|---|
 | 1 | Foundation: tokens, fonts, layout, header, footer, shared components | `feat/storefront-homepage` | ✅ Done |
 | 2 | Homepage (home 1) | `feat/storefront-homepage` | ✅ Done |
-| 3 | Shared `PageBanner` + About, Team, Reviews, Special Offers, FAQ, Privacy, Terms, Contact | `feat/storefront-content-pages` | ⏳ Next |
+| 3 | Shared `PageBanner` + About, Team, Reviews, Special Offers, FAQ, Privacy, Terms, Contact | `feat/storefront-content-pages` | ✅ Done (awaiting review/commit) |
 | 4 | Shop (Layout 1), Single Product 1, Cart (session), Checkout (orders) → Thank You | TBD | Planned |
 | 5 | 404 (via exception rendering), Coming Soon, final responsive/QA pass | TBD | Planned |
+
+### Current progress (update as pages land)
+
+- [x] Phase 3: `/about`, `/team`, `/reviews`, `/special-offers`, `/faq`, `/privacy-policy`, `/terms-and-conditions`, `/contact` (+ `contact.store` → `contact_messages`)
+- [x] Products have `compare_at_price` + `discount_percent` (Special Offers ribbons, seeded from the design)
+- [ ] Phase 4: Shop, Single Product, Cart, Checkout, Thank You (replace the `useCart` toast with real `cart.add`)
+- [ ] Phase 5: 404, Coming Soon, QA pass
 
 Data decisions agreed with the user: catalogue, contact messages, newsletter subscribers and orders are **MySQL-backed**; the cart is stored in the **session** (`cart` = `[product_id => quantity]`).

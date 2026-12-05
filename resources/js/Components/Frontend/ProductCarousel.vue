@@ -9,6 +9,9 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 defineProps({
     items: { type: Array, required: true },
     itemKey: { type: String, default: 'id' },
+    // Width of one slide per breakpoint (4 per view on desktop by default).
+    itemClass: { type: String, default: 'sm:w-1/2 lg:w-1/3 xl:w-1/4' },
+    dotsClass: { type: String, default: 'mt-11' },
 });
 
 const track = ref(null);
@@ -18,11 +21,15 @@ const page = ref(0);
 const measure = () => {
     const el = track.value;
     if (!el) return;
-    pages.value = Math.max(1, Math.round(el.scrollWidth / el.clientWidth));
-    page.value = Math.min(
-        pages.value - 1,
-        Math.round(el.scrollLeft / el.clientWidth),
+    // ceil so a partial last page (e.g. 4 cards, 3 per view) still gets a dot.
+    pages.value = Math.max(
+        1,
+        Math.ceil(el.scrollWidth / el.clientWidth - 0.01),
     );
+    const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2;
+    page.value = atEnd
+        ? pages.value - 1
+        : Math.min(pages.value - 1, Math.round(el.scrollLeft / el.clientWidth));
 };
 
 const goTo = (index) => {
@@ -50,13 +57,13 @@ onBeforeUnmount(() => observer?.disconnect());
             <div
                 v-for="item in items"
                 :key="item[itemKey]"
-                class="w-full shrink-0 snap-start px-[15px] sm:w-1/2 lg:w-1/3 xl:w-1/4"
+                :class="['w-full shrink-0 snap-start px-[15px]', itemClass]"
             >
                 <slot :item="item" />
             </div>
         </div>
         <CarouselDots
-            class="mt-11"
+            :class="dotsClass"
             :count="pages"
             :active="page"
             @select="goTo"

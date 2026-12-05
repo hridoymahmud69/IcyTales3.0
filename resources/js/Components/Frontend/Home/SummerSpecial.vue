@@ -14,7 +14,7 @@ const { href } = useSiteLinks();
             class="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[51%] object-fill lg:block"
         />
         <img
-            src="/assets/frontend/home/special-right.png"
+            src="/assets/frontend/common/cone-outline.png"
             alt=""
             aria-hidden="true"
             width="222"
