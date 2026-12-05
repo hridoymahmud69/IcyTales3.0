@@ -2,6 +2,69 @@
 
 @config '../../tailwind.config.js';
 
+/* IcyTales storefront design tokens (from the Figma "Premium Theme") */
+@theme {
+  --font-berkshire: "Berkshire Swash", cursive;
+  --font-archivo: "Archivo", sans-serif;
+  --font-oswald: "Oswald", sans-serif;
+
+  --color-icy-pink: #f83d8e;
+  --color-icy-pink-hover: #e72f7e;
+  --color-icy-purple: #683292;
+  --color-icy-purple-hover: #5a2880;
+  --color-icy-purple-light: #77449c;
+  --color-icy-ink: #0f0200;
+  --color-icy-heading: #212529;
+  --color-icy-body: #646464;
+  --color-icy-star: #fbab2a;
+  --color-icy-lilac: #cfb6e2;
+  --color-icy-dot: #e1e1e2;
+  --color-icy-placeholder: #757575;
+  --color-icy-check: #e8e8e8;
+  --color-icy-mist: #f6f3f9;
+
+  --shadow-icy-pink: 0 3px 22px 3px rgba(248, 61, 142, 0.31);
+  --shadow-icy-purple: 0 3px 22px 3px rgba(104, 50, 146, 0.31);
+  --shadow-icy-soft: 0 2px 73px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* Soft pink → mint wash used behind most storefront sections */
+@utility bg-icy-wash {
+  background-image: linear-gradient(
+    140deg,
+    rgba(239, 215, 239, 0.65) 8%,
+    rgba(245, 249, 252, 0.65) 39%,
+    rgba(248, 234, 225, 0.65) 66%,
+    rgba(234, 248, 249, 0.65) 91%
+  );
+}
+
+@utility bg-icy-wash-reverse {
+  background-image: linear-gradient(
+    -40deg,
+    rgba(239, 215, 239, 0.65) 8%,
+    rgba(245, 249, 252, 0.65) 43%,
+    rgba(248, 234, 225, 0.65) 64%,
+    rgba(234, 248, 249, 0.65) 87%
+  );
+}
+
+/*
+  Storefront scope: the admin applies Outfit to every element via `*`,
+  so the public site resets its own subtree to Archivo here (utilities still win).
+*/
+@layer base {
+  .icy-site,
+  .icy-site * {
+    font-family: var(--font-archivo);
+  }
+  .icy-site h1,
+  .icy-site p {
+    line-height: inherit;
+    color: inherit;
+  }
+}
+
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still

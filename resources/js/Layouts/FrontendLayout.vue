@@ -1,46 +1,38 @@
+<script setup>
+import BackToTop from '@/Components/Frontend/BackToTop.vue';
+import SiteFooter from '@/Components/Frontend/SiteFooter.vue';
+import SiteHeader from '@/Components/Frontend/SiteHeader.vue';
+import { usePage } from '@inertiajs/vue3';
+import { watch } from 'vue';
+import { toast, Toaster } from 'vue-sonner';
+import 'vue-sonner/style.css';
+
+const page = usePage();
+
+watch(
+    () => page.props.flash,
+    (flash) => {
+        if (flash?.success) toast.success(flash.success);
+        if (flash?.error) toast.error(flash.error);
+    },
+    { immediate: true },
+);
+</script>
+
 <template>
-    <div class="main-layout-wrapper">
-        <Toaster
-            position="top-right"
-            closeButton="true"
-            closeButtonPosition="top-left"
-            richColors
-        />
+    <div
+        class="icy-site text-icy-ink flex min-h-screen flex-col overflow-x-clip bg-white antialiased"
+    >
+        <Toaster position="top-right" rich-colors close-button />
         <header>
-            <MainNavbar />
+            <SiteHeader />
         </header>
-        <main>
+        <main class="flex-1">
             <slot />
         </main>
         <footer>
-            <Footer />
+            <SiteFooter />
         </footer>
+        <BackToTop />
     </div>
 </template>
-
-<script setup>
-import Footer from '@/Components/LandingComponents/Footer.vue';
-import MainNavbar from '@/Components/MainNavbar.vue';
-import { Toaster } from 'vue-sonner';
-import 'vue-sonner/style.css';
-</script>
-
-<style>
-html,
-body {
-    height: 100%;
-    margin: 0;
-}
-
-/* Main layout wrapper */
-.main-layout-wrapper {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-
-/* Your main content area (the part with hero, advantages, FAQ, etc.) */
-main {
-    flex: 1;
-}
-</style>
