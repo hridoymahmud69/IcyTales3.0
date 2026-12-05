@@ -1,0 +1,200 @@
+# CLAUDE.md
+
+Guidance for Claude (and any other AI assistant) working in this repository. Read it fully before changing code. If something here conflicts with a direct instruction from the user, the user wins — then suggest updating this file.
+
+---
+
+## 1. Project overview
+
+**IcyTales** — a public ice-cream storefront built from the Figma "Premium Theme" community template, layered on top of an existing Laravel starter that also contains an authenticated **super-admin panel** (users, roles, permissions, settings).
+
+Two independent surfaces live in one codebase:
+
+| Surface | Purpose | Layout | Look & feel |
+|---|---|---|---|
+| **Storefront** (public) | Marketing site + shop | `resources/js/Layouts/FrontendLayout.vue` | IcyTales design (Berkshire Swash / Archivo, pink + purple) |
+| **Admin** (`/admin/*`) | Back office | `resources/js/Layouts/AuthenticatedLayout.vue` | shadcn-vue defaults, Outfit font |
+
+Changes to one surface must never alter the other.
+
+## 2. Tech stack (actual installed versions)
+
+> The original brief said "Laravel 12 / Inertia v2". The project really runs the versions below — **always target these, never downgrade or swap them**.
+
+- **PHP** 8.4+ (local: 8.5) · **Laravel** 13 · **Inertia** v3 (`inertiajs/inertia-laravel` + `@inertiajs/vue3`)
+- **Vue 3** (`<script setup>`, plain JavaScript — **no TypeScript** in app code)
+- **Tailwind CSS v4** (CSS-first `@theme` in `resources/css/app.css`, plus a legacy `tailwind.config.js` loaded via `@config`)
+- **shadcn-vue** components in `resources/js/Components/ui/` (built on `radix-vue` / `reka-ui`)
+- **lucide-vue-next** for icons · **vue-sonner** for toasts · **Ziggy** for named routes in JS
+- **MySQL** (dev DB `starter-template`, test DB `testing`) · **Vite** · **Pest** for tests
+- Spatie Permission (roles/guards), Sanctum, Scramble (API docs), Honeybadger
+
+**Do not add new dependencies** (npm or composer) without asking the user first. Prefer composing what is installed (e.g. carousels are hand-rolled with CSS scroll-snap rather than adding Embla/Swiper).
+
+## 3. Commands
+
+```bash
+# Dev
+composer dev                 # server + queue + logs + vite together
+npm run dev                  # vite only (writes public/hot)
+npm run build                # client + SSR build
+
+# Database
+php artisan migrate
+php artisan db:seed --class=ShopSeeder   # storefront catalogue (idempotent, updateOrCreate)
+
+# Quality — run before every commit
+./vendor/bin/pint <changed php files>                     # PHP style (Laravel preset)
+npx prettier --write <changed js/vue files>               # JS/Vue formatting
+npx eslint <changed js/vue files> --ext .js,.vue          # lint
+php artisan test                                          # Pest
+php artisan test tests/Feature/Frontend                   # storefront tests only
+```
+
+The local site is served by Laragon at **http://website_template.test**.
+
+### Known environment gotchas
+
+- **Stale `public/hot`**: if a Vite dev server died without cleaning up, pages load blank (scripts point at a dead `localhost:517x`). Check with `cat public/hot` and curl the URL. Don't delete the file silently — tell the user, or start `npm run dev`.
+- **Pre-existing test failures**: 17 tests in `Auth/*`, `ProfileTest`, `AdminTest` and `ArchTest > security` already fail on `main` (unrelated to the storefront). Do not "fix" them as a side effect; report them as pre-existing. New work must not add failures — compare against that baseline.
+- **Line endings**: the repo is LF (`.editorconfig`). On Windows, scripts that rewrite files (e.g. Python) can introduce CRLF — normalise before committing.
+
+## 4. Directory map (storefront)
+
+```
+app/Http/Controllers/Frontend/        # one controller per page/feature (invokable for simple pages)
+app/Http/Requests/Frontend/           # FormRequests for every storefront form
+app/Models/{Category,Product,NewsletterSubscriber}.php
+database/seeders/ShopSeeder.php       # Figma catalogue content
+public/assets/frontend/common/        # assets reused across pages (logo, products, avatars, decos…)
+public/assets/frontend/<page>/        # page-specific assets (home/, about/, shop/…)
+resources/js/Pages/Frontend/          # Inertia pages (PascalCase, e.g. AboutPage.vue)
+resources/js/Components/Frontend/     # shared storefront components
+resources/js/Components/Frontend/<Page>/   # sections used by a single page (e.g. Home/HeroSection.vue)
+resources/js/Composables/useSiteLinks.js   # nav config + safe route helper
+resources/js/Layouts/FrontendLayout.vue
+tests/Feature/Frontend/               # Pest feature tests for storefront routes
+```
+
+Reusable storefront building blocks that already exist — **use them before writing new markup**:
+
+| Component | Use for |
+|---|---|
+| `SiteHeader`, `SiteFooter`, `BackToTop` | Provided by `FrontendLayout` — never re-add per page |
+| `IcyLogo` | Logo (sprite-cropped mark + live "IcyTales" wordmark), `variant="header" \| "footer"` |
+| `PillButton` | Every pill CTA. Props: `href` (Inertia Link) or `type`, `color` pink/purple, `size` md(62px)/sm(52px), `weight`, `arrow` |
+| `SectionHeading` | Two-tone script headings; wrap the pink words in `<em>`; optional `subtitle`, `subtitle-class` |
+| `ProductCard` | Product tiles; `variant="flat"` (on gradients) or `"raised"` (inset shadow) |
+| `CategoryCard`, `ProductCarousel`, `CarouselDots` | Category tiles, paged scroll-snap carousel, carousel dots |
+| `NewsletterSection`, `InstagramSection` | Shared bottom sections that repeat across many Figma pages |
+
+## 5. Design implementation rules (Figma → code)
+
+**Source**: Figma file key `3whuPKT8cpeQPa7Lzo2dY2`, page `0:1` "Premium Theme". Frames are 1920px wide.
+
+### Scope
+- **Build only the first variation** of any page that has variants: `home 1` (not 2/3), `Shop Layout 1`, `Single Product 1`.
+- **Do not build any Blog pages** (Blog, Single Blog, Load More, One/Two/Three/Four Column, Three Column Sidebar). The user refers to these as the "Block page". The "Blog" nav link stays as `#`.
+
+### First-variation frame IDs
+
+| Page | Node | Page | Node |
+|---|---|---|---|
+| Home | `1:2` | Cart | `1:3354` |
+| About | `1:1163` | Checkout | `1:3562` |
+| Team | `1:1389` | Special Offers | `1:3738` |
+| Review | `1:1701` | 404 | `1:3988` |
+| Shop Layout 1 | `1:1852` | Coming Soon | `1:3997` |
+| Single Product 1 | `1:2664` | Privacy Policy | `1:4029` |
+| Contact Us | `36:1768` | Terms & Conditions | `1:4146` |
+| FAQ | `36:2005` | Thank You | `1:4265` |
+
+### Workflow
+1. Load the `figma:figma-design-to-code` skill before calling `get_design_context`; reuse a Figma session per task.
+2. Request design context **per section node**, not per whole page (page-level output is too large).
+3. **Download every asset immediately** (Figma asset URLs expire) into `public/assets/frontend/<page>/` or `common/`. Give files meaningful names, rename JPEG payloads to `.jpg`, and dedupe with `cmp` against existing assets before adding a new file.
+4. Never reference `figma.com/api/mcp/asset/...` URLs in code. Never use a screenshot as an implementation asset.
+5. Translate Figma's absolute positioning into flex/grid layouts. Keep absolute positioning only for decorative elements (floating shapes, avatars, offset artwork) and hide those below `xl` when they would collide.
+6. Verify visually: build, then screenshot with headless Edge and compare with the Figma frame at 1920px; also check ~1024px and ~600px (headless Edge cannot render below ~500px wide).
+
+### Fidelity rules
+- Match fonts, colours, sizes, line-heights and spacing from `get_design_context` values (use arbitrary values like `text-[60px]`, `pt-[142px]` when they are the design's numbers).
+- Font Awesome glyphs in the design are replaced with the closest **lucide** icon; keep the design's size and colour.
+- Section rhythm from the design: sections are generally `pt-[142px]` with ~`150px` bottom spacing at `xl`, scaled down responsively (`pt-20` on mobile).
+- Content containers: `max-w-[1140px]` (standard), `max-w-[1447px]` (header / hero / Instagram), `max-w-[1520px]` (categories); horizontal padding `px-5 sm:px-[15px]`.
+- The Figma file has no mobile frames — responsive behaviour is ours to design; keep it tidy and never overflow horizontally.
+- When deviating from the design on purpose (e.g. data-driven carousel page counts), say so in the summary.
+
+## 6. Styling conventions
+
+- **Design tokens** live in the `@theme` block of `resources/css/app.css`. Use them instead of raw hex values:
+  - Colours: `icy-pink` #F83D8E, `icy-purple` #683292, `icy-purple-light` #77449C, `icy-ink` #0F0200, `icy-heading` #212529, `icy-body` #646464, `icy-star` #FBAB2A, `icy-lilac` #CFB6E2, `icy-dot`, `icy-placeholder`, `icy-check`, `icy-mist`, plus `*-hover` variants
+  - Fonts: `font-berkshire` (headings), `font-archivo` (body), `font-oswald` (badges)
+  - Shadows: `shadow-icy-pink`, `shadow-icy-purple`, `shadow-icy-soft`
+  - Backgrounds: `bg-icy-wash` (140°) and `bg-icy-wash-reverse` (−40°) for the pink→mint section gradients
+- If a design colour repeats and is missing, **add a token** rather than repeating the hex. One-off values (e.g. a product card tint) may stay inline.
+- **Storefront font scoping**: the admin sets Outfit on `*`. The storefront resets fonts under the `.icy-site` wrapper (set by `FrontendLayout`). Anything **portalled out of the layout** (dropdown menus, sheets, dialogs, toasts) must get `class="icy-site"` on its content element or it will render in Outfit.
+- Don't edit the shadcn primitives in `Components/ui/` for storefront styling — pass classes via the `class` prop instead.
+- Tailwind class order is handled by `prettier-plugin-tailwindcss`; don't hand-sort.
+- Use `cn()` from `@/lib/utils` when merging conditional classes in components.
+
+## 7. Vue / JavaScript conventions
+
+- `<script setup>` with plain JS; `defineProps` with explicit `type`/`required`/`default`.
+- Import order: shared components, composables, layouts, then libraries (Prettier's organize-imports handles the rest).
+- Pages set their layout with `defineOptions({ layout: FrontendLayout })` and a `<Head title="…" />`.
+- **Routing in JS**: use `useSiteLinks()` → `href(name, params)`, `has(name)`, `isCurrent(item)`. It falls back to `#` for routes that don't exist yet, so navigation never crashes while pages are added in phases. Navigation menus are configured in `primaryNav` / `footerNav` in that file — add new pages there.
+- `route` is obtained via `inject('route')` (Ziggy), which is SSR-safe. Never touch `window`/`document` outside `onMounted` (the app has an SSR build).
+- Forms use Inertia `useForm`, post to named routes, `preserveScroll: true`, and show `form.errors.*`. Success/error feedback comes from server flash messages (`flash.success` / `flash.error`), which `FrontendLayout` turns into vue-sonner toasts.
+- Keep components small and focused: one section per file; shared pieces go in `Components/Frontend/`.
+- Accessibility: real `<button>`/`<a>` elements, `aria-label` on icon-only controls, `alt` text on meaningful images and `alt="" aria-hidden="true"` on decorative ones.
+
+## 8. PHP / Laravel conventions
+
+- Controllers in `App\Http\Controllers\Frontend`, thin; return `Inertia::render('Frontend/<Page>', [...])`. Use invokable controllers for single-action pages.
+- **Every route is named** (`home`, `about`, `shop.index`, `cart.add`, …) and grouped in `routes/web.php`. Don't break existing admin/auth route names.
+- Validation always lives in a `FormRequest` under `App\Http\Requests\Frontend`.
+- Models use `$guarded = ['id']` or explicit `$fillable`, `casts()` method, typed relationships, and query scopes for reused ordering/filters (e.g. `Product::ordered()`).
+- Migrations: one table per migration, timestamped filename, full `down()` method. Never edit a migration that has already been run/pushed — add a new one.
+- Seeders must be idempotent (`updateOrCreate`) and registered in `DatabaseSeeder`.
+- Only send the props a page needs (select columns where it matters).
+- Shared Inertia props belong in `HandleInertiaRequests::share()` as lazy closures (e.g. `cart_count`).
+- Format with Pint (Laravel preset). Type-hint parameters and return types.
+
+## 9. Testing
+
+- Pest feature tests in `tests/Feature/Frontend/` for every new storefront route: page renders the right Inertia component with the expected props (`assertInertia`), and each form's happy path + validation failures.
+- Tests run against the MySQL `testing` database. Seed what a test needs (`$this->seed(ShopSeeder::class)`).
+- Before finishing: `npm run build`, ESLint on changed files, Pint on changed files, `php artisan test` (compare failures to the known pre-existing baseline).
+
+## 10. Git workflow
+
+- **Never commit directly to `main`.** Work on feature branches named `feat/storefront-<scope>` (e.g. `feat/storefront-homepage`, `feat/storefront-content-pages`). Phase branches are stacked on the previous phase until it is merged.
+- Only commit or push when the user asks.
+- **Do not add Claude/AI as an author, co-author or contributor** — no `Co-Authored-By` trailers, no "Generated with Claude Code" lines in commits or PR descriptions.
+- Commit messages: imperative subject line (≤ 72 chars), blank line, bullet list of what changed and why.
+- Remote: `origin` → `https://github.com/hridoymahmud69/IcyTales3.0.git`.
+- Never commit `.env`, `public/hot`, `public/build`, `bootstrap/ssr`, or other generated/secret files.
+
+## 11. Hard restrictions
+
+- Do not change framework/package versions or replace the stack (no React, no TypeScript migration, no CSS framework swap).
+- Do not modify admin pages, admin layout, auth flows or the API to serve storefront needs.
+- Do not build Blog pages or non-first Figma variations.
+- Do not introduce new dependencies without the user's approval.
+- Do not hard-code temporary Figma URLs, secrets, or environment-specific absolute URLs.
+- Do not delete or overwrite user files (including `public/hot`, `.env`, uploaded assets) without asking.
+- Do not run destructive DB commands (`migrate:fresh`, `db:wipe`, dropping tables) on the dev database without asking.
+- Work in phases and check in with the user at each phase boundary before continuing.
+
+## 12. Build plan & status
+
+| Phase | Scope | Branch | Status |
+|---|---|---|---|
+| 1 | Foundation: tokens, fonts, layout, header, footer, shared components | `feat/storefront-homepage` | ✅ Done |
+| 2 | Homepage (home 1) | `feat/storefront-homepage` | ✅ Done |
+| 3 | Shared `PageBanner` + About, Team, Reviews, Special Offers, FAQ, Privacy, Terms, Contact | `feat/storefront-content-pages` | ⏳ Next |
+| 4 | Shop (Layout 1), Single Product 1, Cart (session), Checkout (orders) → Thank You | TBD | Planned |
+| 5 | 404 (via exception rendering), Coming Soon, final responsive/QA pass | TBD | Planned |
+
+Data decisions agreed with the user: catalogue, contact messages, newsletter subscribers and orders are **MySQL-backed**; the cart is stored in the **session** (`cart` = `[product_id => quantity]`).
