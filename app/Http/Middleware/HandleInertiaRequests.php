@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Inertia\Middleware;
-use Spatie\Permission\Models\Permission;
 use Tighten\Ziggy\Ziggy;
 
 class HandleInertiaRequests extends Middleware
@@ -33,7 +32,7 @@ class HandleInertiaRequests extends Middleware
     {
         $isAdminRequest = $request->is('admin*') || $request->routeIs('admin.*');
 
-        $webUser   = auth()->guard('web')->user();
+        $webUser = auth()->guard('web')->user();
         $adminUser = auth()->guard('admin')->user();
 
         $user = $isAdminRequest ? $adminUser : $webUser;
@@ -44,8 +43,8 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'guard' => $user ? $guard : null,
-                'is_admin_login' => $adminUser ? true: false,
-                'profile' => $user ? ($user->specialist ? $user->specialist : $user->practice): null,
+                'is_admin_login' => $adminUser ? true : false,
+                'profile' => $user ? ($user->specialist ? $user->specialist : $user->practice) : null,
                 'role' => $user?->getRoleNames()?->first(),
                 'can' => $user
                     ? $user->getAllPermissions()
@@ -57,6 +56,7 @@ class HandleInertiaRequests extends Middleware
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
+            'cart_count' => fn () => array_sum($request->session()->get('cart', [])),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

@@ -1,0 +1,55 @@
+<script setup>
+import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
+
+const posts = [1, 2, 3, 4, 5].map(
+    (n) => `/assets/frontend/common/instagram-${n}.jpg`,
+);
+</script>
+
+<template>
+    <section
+        class="bg-icy-wash-reverse overflow-hidden pt-20 pb-24 xl:pt-[142px] xl:pb-[185px]"
+    >
+        <div class="relative mx-auto max-w-[1447px] px-5 sm:px-[15px]">
+            <SectionHeading
+                subtitle="Join our Instagram community for updates, special deals, and more!"
+                subtitle-class="xl:mt-7"
+            >
+                Follow Us on <em>Instagram</em>
+            </SectionHeading>
+
+            <div class="relative mt-10 xl:mt-[50px]">
+                <span
+                    class="bg-icy-pink absolute top-[-46px] left-[-40px] hidden size-[129px] rounded-full xl:block"
+                    aria-hidden="true"
+                />
+                <span
+                    class="bg-icy-purple absolute right-[-43px] bottom-[-47px] hidden size-[129px] rounded-full xl:block"
+                    aria-hidden="true"
+                />
+                <ul
+                    class="relative grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:gap-[25.36px]"
+                >
+                    <li
+                        v-for="(src, i) in posts"
+                        :key="src"
+                        :class="i === 4 ? 'hidden sm:block' : ''"
+                    >
+                        <a
+                            href="#"
+                            class="group block aspect-[263/326] overflow-hidden rounded-[22px] bg-black"
+                            aria-label="View on Instagram"
+                        >
+                            <img
+                                :src="src"
+                                alt=""
+                                class="size-full rounded-[20px] object-cover transition-transform duration-500 group-hover:scale-105"
+                                loading="lazy"
+                            />
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</template>
