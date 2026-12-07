@@ -8,10 +8,9 @@ import SummerSpecial from '@/Components/Frontend/Home/SummerSpecial.vue';
 import TestimonialsSection from '@/Components/Frontend/Home/TestimonialsSection.vue';
 import InstagramSection from '@/Components/Frontend/InstagramSection.vue';
 import NewsletterSection from '@/Components/Frontend/NewsletterSection.vue';
-import { useSiteLinks } from '@/Composables/useSiteLinks';
+import { useCart } from '@/Composables/useCart';
 import FrontendLayout from '@/Layouts/FrontendLayout.vue';
-import { Head, router } from '@inertiajs/vue3';
-import { toast } from 'vue-sonner';
+import { Head } from '@inertiajs/vue3';
 
 defineOptions({ layout: FrontendLayout });
 
@@ -21,20 +20,7 @@ defineProps({
     categories: { type: Array, required: true },
 });
 
-const { href, has } = useSiteLinks();
-
-const addToCart = (product) => {
-    // The cart routes arrive with the shop phase; until then just acknowledge the click.
-    if (!has('cart.add')) {
-        toast(`${product.name} — online ordering is coming soon.`);
-        return;
-    }
-    router.post(
-        href('cart.add'),
-        { product_id: product.id, quantity: 1 },
-        { preserveScroll: true },
-    );
-};
+const { addToCart } = useCart();
 </script>
 
 <template>

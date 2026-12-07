@@ -46,6 +46,14 @@ class ShopSeeder extends Seeder
             ['Strawberry Sundae', 'Strawberry ice cream with fresh strawberries', 5.99, 'product-8.png', '#FFEFF0', 'Sundaes', false, true],
         ];
 
+        // Special Offers: "was" price and the corner ribbon percentage, as given in the design.
+        $offers = [
+            'Strawberry Sundae' => [12.99, 28],
+            'Chocolate Chip Cookie Cone' => [13.99, 22],
+            'Rocky Road Sundae' => [14.99, 20],
+            'Peach Melba Sundae' => [15.99, 16],
+        ];
+
         foreach ($products as $index => [$name, $short, $price, $image, $color, $category, $featured, $bestSeller]) {
             Product::updateOrCreate(
                 ['slug' => Str::slug($name)],
@@ -55,6 +63,8 @@ class ShopSeeder extends Seeder
                     'short_description' => $short,
                     'description' => $short,
                     'price' => $price,
+                    'compare_at_price' => $offers[$name][0] ?? null,
+                    'discount_percent' => $offers[$name][1] ?? null,
                     'image' => '/assets/frontend/common/'.$image,
                     'card_color' => $color,
                     'rating' => 4.9,

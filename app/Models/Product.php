@@ -14,6 +14,8 @@ class Product extends Model
     {
         return [
             'price' => 'decimal:2',
+            'compare_at_price' => 'decimal:2',
+            'discount_percent' => 'integer',
             'rating' => 'decimal:1',
             'is_featured' => 'boolean',
             'is_best_seller' => 'boolean',
@@ -28,5 +30,13 @@ class Product extends Model
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * Products with a struck-through "was" price (Special Offers page).
+     */
+    public function scopeOnOffer(Builder $query): Builder
+    {
+        return $query->whereNotNull('compare_at_price');
     }
 }

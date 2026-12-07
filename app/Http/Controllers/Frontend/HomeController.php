@@ -12,7 +12,10 @@ class HomeController extends Controller
 {
     public function __invoke(): Response
     {
-        $products = Product::ordered()->get();
+        $products = Product::ordered()->get([
+            'id', 'name', 'slug', 'short_description', 'price', 'image',
+            'card_color', 'rating', 'is_featured', 'is_best_seller',
+        ]);
 
         // Each carousel leads with its own picks, then continues with the rest of the catalogue.
         [$favorites, $others] = $products->partition->is_featured;

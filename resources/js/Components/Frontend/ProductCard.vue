@@ -25,7 +25,7 @@ const price = (value) => `$${Number(value).toFixed(2)}`;
         "
     >
         <div
-            class="relative flex h-[244px] items-center justify-center rounded-[10px]"
+            class="relative flex h-[244px] items-center justify-center overflow-hidden rounded-[10px]"
             :style="{ backgroundColor: product.card_color ?? '#FFEEEE' }"
         >
             <img
@@ -49,6 +49,13 @@ const price = (value) => `$${Number(value).toFixed(2)}`;
                     :stroke-width="2"
                 />
             </button>
+            <!-- Corner ribbon on discounted products (Special Offers) -->
+            <span
+                v-if="product.discount_percent"
+                class="bg-icy-pink absolute top-[12px] -right-[22px] flex h-6 w-[97px] rotate-42 items-center justify-center text-[12px] leading-3 font-bold text-white"
+            >
+                {{ product.discount_percent }}% OFF
+            </span>
         </div>
 
         <div
@@ -77,11 +84,22 @@ const price = (value) => `$${Number(value).toFixed(2)}`;
                 {{ product.short_description }}
             </p>
             <div class="mt-auto flex items-center justify-between pt-2">
-                <span
-                    class="text-icy-pink text-[22px] leading-[22px] font-bold"
-                >
-                    {{ price(product.price) }}
-                </span>
+                <p class="flex items-baseline gap-[5px]">
+                    <del
+                        v-if="product.compare_at_price"
+                        class="text-[18px] leading-[18px] text-[#a5a5a5]"
+                    >
+                        <span class="sr-only">Was </span
+                        >{{ price(product.compare_at_price) }}
+                    </del>
+                    <span
+                        class="text-icy-pink text-[22px] leading-[22px] font-bold"
+                    >
+                        <span v-if="product.compare_at_price" class="sr-only"
+                            >Now </span
+                        >{{ price(product.price) }}
+                    </span>
+                </p>
                 <button
                     type="button"
                     class="bg-icy-purple hover:bg-icy-purple-hover flex size-[46px] cursor-pointer items-center justify-center rounded-full transition-colors"
