@@ -57,6 +57,7 @@ The local site is served by Laragon at **http://website_template.test**.
 
 - **Stale `public/hot`**: if a Vite dev server died without cleaning up, pages load blank (scripts point at a dead `localhost:517x`). Check with `cat public/hot` and curl the URL. Don't delete the file silently — tell the user, or start `npm run dev`.
 - **Pre-existing test failures**: 17 tests in `Auth/*`, `ProfileTest`, `AdminTest` and `ArchTest > security` already fail on `main` (unrelated to the storefront). Do not "fix" them as a side effect; report them as pre-existing. New work must not add failures — compare against that baseline.
+- **`sr-only` inside scroll containers**: screen-reader-only text is `position:absolute`; if no ancestor is positioned it escapes `overflow` and widens the page. Give the card/scroll wrapper `relative`.
 - **Line endings**: the repo is LF (`.editorconfig`). On Windows, scripts that rewrite files (e.g. Python) can introduce CRLF — normalise before committing.
 
 ## 4. Directory map (storefront)
@@ -204,7 +205,7 @@ Reusable storefront building blocks that already exist — **use them before wri
 | 2 | Homepage (home 1) | `feat/storefront-homepage` | ✅ Done |
 | 3 | Shared `PageBanner` + About, Team, Reviews, Special Offers, FAQ, Privacy, Terms, Contact | `feat/storefront-content-pages` | ✅ Done (awaiting review/commit) |
 | 4 | Shop (Layout 1), Single Product 1, Cart (session), Checkout (orders) → Thank You | `feat/storefront-shop` | ✅ Done (awaiting review/commit) |
-| 5 | 404 (via exception rendering), Coming Soon, final responsive/QA pass | TBD | Planned |
+| 5 | 404 (via exception rendering), Coming Soon, final responsive/QA pass | `feat/storefront-final-pages` | 🚧 In progress (Coming Soon waits for its Figma design) |
 
 ### Current progress (update as pages land)
 
@@ -212,6 +213,9 @@ Reusable storefront building blocks that already exist — **use them before wri
 - [x] Products have `compare_at_price` + `discount_percent` (Special Offers ribbons, seeded from the design)
 - [x] Phase 4: `/shop` (query-string filters: `q`, `categories[]`, `min_price`, `max_price`, `sort`, `view`; 9 per page), `/shop/{slug}`, `/cart` (+ add/update/remove, coupon apply/remove), `/checkout` (→ `orders` + `order_items`, cash on delivery), `/checkout/thank-you`
 - [x] Products have `colors` (JSON `[{name, hex}]`) and `sizes` (JSON); `product_images` holds extra gallery shots (empty for now); `coupons` seeded by `CouponSeeder` (VEGAN20); flat shipping in `config/shop.php`
-- [ ] Phase 5: 404, Coming Soon, QA pass
+- [x] Phase 5: storefront 404 (`Frontend/NotFoundPage`, rendered from `bootstrap/app.php`; `Route::fallback` in `routes/web.php` must stay last; admin/JSON/API keep Laravel's default)
+- [x] Newsletter: welcome email (`NewsletterWelcome`, WELCOME10) with a signed unsubscribe link → confirmation page → POST deletes the subscriber
+- [x] QA pass at 1920/1024/600: no horizontal overflow, alt text, labels, one `h1` per page
+- [ ] Phase 5: Coming Soon page (Figma `1:3997`, blocked by the Figma rate limit)
 
 Data decisions agreed with the user: catalogue, contact messages, newsletter subscribers and orders are **MySQL-backed**; the cart is stored in the **session** (`cart` = `[product_id => quantity]`).

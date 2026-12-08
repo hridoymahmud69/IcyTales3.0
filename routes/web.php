@@ -29,6 +29,12 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
 
 Route::get('/', HomeController::class)->name('home');
 Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.subscribe');
+Route::controller(NewsletterController::class)->middleware('signed')->group(function () {
+    Route::get('/newsletter/unsubscribe/{subscriber}', 'confirmUnsubscribe')
+        ->name('newsletter.unsubscribe')->whereNumber('subscriber');
+    Route::post('/newsletter/unsubscribe/{subscriber}', 'unsubscribe')
+        ->name('newsletter.unsubscribe.confirm')->whereNumber('subscriber');
+});
 
 Route::controller(PageController::class)->group(function () {
     Route::get('/about', 'about')->name('about');
@@ -64,3 +70,7 @@ Route::controller(CheckoutController::class)->prefix('checkout')->name('checkout
 
 require __DIR__.'/auth.php';
 require __DIR__.'/super_admin.php';
+
+// Must stay last. Unknown URLs go through the web middleware (session, shared Inertia
+// props) and the 404 renderer in bootstrap/app.php picks the storefront or default page.
+Route::fallback(fn () => abort(404));

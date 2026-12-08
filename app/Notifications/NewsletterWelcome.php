@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Symfony\Component\Mime\Email;
 
 /**
  * Welcome email for new newsletter subscribers, carrying the first-order coupon.
@@ -15,7 +16,10 @@ class NewsletterWelcome extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public readonly string $couponCode) {}
+    public function __construct(
+        public readonly string $couponCode,
+        public readonly string $unsubscribeUrl,
+    ) {}
 
     /**
      * @return array<int, string>
@@ -34,6 +38,10 @@ class NewsletterWelcome extends Notification implements ShouldQueue
             ->line("Use code **{$this->couponCode}** at checkout to get 10% off your first order.")
             ->action('Start Shopping', route('shop.index'))
             ->line('See you at the freezer!')
-            ->salutation('The IcyTales team');
+            ->salutation("The IcyTales team\n\n[Unsubscribe from our newsletter]({$this->unsubscribeUrl})")
+            // Lets mail apps show their own "Unsubscribe" button.
+            ->withSymfonyMessage(function (Email $message) {
+                $message->getHeaders()->addTextHeader('List-Unsubscribe', "<{$this->unsubscribeUrl}>");
+            });
     }
 }
