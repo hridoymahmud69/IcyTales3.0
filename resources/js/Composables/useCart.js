@@ -1,23 +1,29 @@
 import { useSiteLinks } from '@/Composables/useSiteLinks';
 import { router } from '@inertiajs/vue3';
-import { toast } from 'vue-sonner';
 
 /**
- * Add-to-cart action shared by every product grid. The cart routes arrive with
- * the shop phase; until then the click is just acknowledged with a toast.
+ * Cart actions shared by every product grid and the product page. The server
+ * answers with a flash message that FrontendLayout shows as a toast, and the
+ * shared `cart_count` prop refreshes the header badge.
  */
 export function useCart() {
-    const { href, has } = useSiteLinks();
+    const { href } = useSiteLinks();
 
-    const addToCart = (product) => {
-        if (!has('cart.add')) {
-            toast(`${product.name} — online ordering is coming soon.`);
-            return;
-        }
+    /**
+     * @param {{id: number}} product
+     * @param {{quantity?: number, color?: string|null, size?: string|null}} options
+     *        Grid buttons send none: the server picks the product's first colour/size.
+     */
+    const addToCart = (product, options = {}, visit = {}) => {
         router.post(
             href('cart.add'),
-            { product_id: product.id, quantity: 1 },
-            { preserveScroll: true },
+            {
+                product_id: product.id,
+                quantity: options.quantity ?? 1,
+                color: options.color ?? null,
+                size: options.size ?? null,
+            },
+            { preserveScroll: true, ...visit },
         );
     };
 

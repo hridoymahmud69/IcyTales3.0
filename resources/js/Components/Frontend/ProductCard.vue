@@ -1,8 +1,10 @@
 <script setup>
+import { useSiteLinks } from '@/Composables/useSiteLinks';
+import { Link } from '@inertiajs/vue3';
 import { Heart, Star } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
-defineProps({
+const props = defineProps({
     product: { type: Object, required: true },
     // "flat" sits on a gradient (Classic Favorites); "raised" adds the soft inset shadow (Best Sellers).
     variant: { type: String, default: 'flat' },
@@ -13,6 +15,11 @@ const emit = defineEmits(['add-to-cart']);
 const wished = ref(false);
 
 const price = (value) => `$${Number(value).toFixed(2)}`;
+
+const { href } = useSiteLinks();
+const productUrl = computed(() =>
+    props.product.slug ? href('shop.show', props.product.slug) : null,
+);
 </script>
 
 <template>
@@ -28,12 +35,20 @@ const price = (value) => `$${Number(value).toFixed(2)}`;
             class="relative flex h-[244px] items-center justify-center overflow-hidden rounded-[10px]"
             :style="{ backgroundColor: product.card_color ?? '#FFEEEE' }"
         >
-            <img
-                :src="product.image"
-                :alt="product.name"
-                class="max-h-[200px] w-auto max-w-[200px] object-contain"
-                loading="lazy"
-            />
+            <component
+                :is="productUrl ? Link : 'div'"
+                :href="productUrl ?? undefined"
+                class="flex size-full items-center justify-center"
+                :tabindex="productUrl ? -1 : undefined"
+                :aria-hidden="productUrl ? 'true' : undefined"
+            >
+                <img
+                    :src="product.image"
+                    :alt="product.name"
+                    class="max-h-[200px] w-auto max-w-[200px] object-contain"
+                    loading="lazy"
+                />
+            </component>
             <button
                 type="button"
                 class="text-icy-ink hover:text-icy-pink absolute top-2.5 left-2.5 flex size-10 cursor-pointer items-center justify-center rounded-full bg-white transition-colors"
@@ -66,7 +81,14 @@ const price = (value) => `$${Number(value).toFixed(2)}`;
                 <h3
                     class="text-icy-ink w-[160px] shrink-0 text-[20px] leading-6 font-bold"
                 >
-                    {{ product.name }}
+                    <Link
+                        v-if="productUrl"
+                        :href="productUrl"
+                        class="hover:text-icy-pink transition-colors"
+                    >
+                        {{ product.name }}
+                    </Link>
+                    <template v-else>{{ product.name }}</template>
                 </h3>
                 <div class="mt-[5px] flex shrink-0 items-center gap-[3px]">
                     <Star
