@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Frontend\CartController;
+use App\Http\Controllers\Frontend\CheckoutController;
 use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\NewsletterController;
 use App\Http\Controllers\Frontend\PageController;
+use App\Http\Controllers\Frontend\ShopController;
 use App\Http\Controllers\Frontend\SpecialOffersController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +42,25 @@ Route::controller(PageController::class)->group(function () {
 Route::get('/special-offers', SpecialOffersController::class)->name('special-offers');
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+
+Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
+Route::get('/shop/{product:slug}', [ShopController::class, 'show'])->name('shop.show');
+
+Route::controller(CartController::class)->prefix('cart')->name('cart.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('add');
+    // Coupon routes first so "coupon" is never taken for a cart line key.
+    Route::post('/coupon', 'applyCoupon')->name('coupon.apply');
+    Route::delete('/coupon', 'removeCoupon')->name('coupon.remove');
+    Route::patch('/{line}', 'update')->name('update')->where('line', '[a-z0-9-]+');
+    Route::delete('/{line}', 'destroy')->name('remove')->where('line', '[a-z0-9-]+');
+});
+
+Route::controller(CheckoutController::class)->prefix('checkout')->name('checkout.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('store');
+    Route::get('/thank-you', 'thankYou')->name('thank-you');
+});
 
 require __DIR__.'/auth.php';
 require __DIR__.'/super_admin.php';

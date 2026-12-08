@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             SettingSeeder::class,
             ShopSeeder::class,
+            CouponSeeder::class,
         ]);
     }
 }

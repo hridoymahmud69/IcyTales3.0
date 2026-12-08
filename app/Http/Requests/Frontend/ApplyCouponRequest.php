@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Requests\Frontend;
+
+use App\Models\Coupon;
+use App\Services\CartService;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
+
+class ApplyCouponRequest extends FormRequest
+{
+    private ?Coupon $coupon = null;
+
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'code' => ['required', 'string', 'max:50'],
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $coupon = $this->coupon();
+                if (! $coupon) {
+                    $validator->errors()->add('code', 'This coupon code is invalid or has expired.');
+
+                    return;
+                }
+
+                $subtotal = app(CartService::class)->summary()['subtotal'];
+                if (! $coupon->meetsMinimum($subtotal)) {
+                    $validator->errors()->add(
+                        'code',
+                        'This coupon needs a subtotal of at least $'.number_format((float) $coupon->min_subtotal, 2).'.'
+                    );
+                }
+            },
+        ];
+    }
+
+    public function coupon(): ?Coupon
+    {
+        return $this->coupon ??= Coupon::findRedeemable((string) $this->input('code'));
+    }
+}

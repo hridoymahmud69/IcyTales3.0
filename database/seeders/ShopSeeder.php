@@ -46,6 +46,14 @@ class ShopSeeder extends Seeder
             ['Strawberry Sundae', 'Strawberry ice cream with fresh strawberries', 5.99, 'product-8.png', '#FFEFF0', 'Sundaes', false, true],
         ];
 
+        // Colour swatches shown on the Single Product design (every product offers the same four).
+        $colors = [
+            ['name' => 'Red', 'hex' => '#C62A2A'],
+            ['name' => 'Cream', 'hex' => '#E8CFA9'],
+            ['name' => 'Mint', 'hex' => '#B8E6A3'],
+            ['name' => 'Chocolate', 'hex' => '#9C5B2E'],
+        ];
+
         // Special Offers: "was" price and the corner ribbon percentage, as given in the design.
         $offers = [
             'Strawberry Sundae' => [12.99, 28],
@@ -54,6 +62,11 @@ class ShopSeeder extends Seeder
             'Peach Melba Sundae' => [15.99, 16],
         ];
 
+        // Shared long-form copy for the product page "Description" tab.
+        $story = 'Every scoop is churned in small batches in our Melbourne kitchen using fresh local milk, '
+            .'real cream and fruit picked at its peak. No artificial colours, no shortcuts: just honest '
+            .'ingredients, slow-churned until silky smooth and served the way ice cream should be.';
+
         foreach ($products as $index => [$name, $short, $price, $image, $color, $category, $featured, $bestSeller]) {
             Product::updateOrCreate(
                 ['slug' => Str::slug($name)],
@@ -61,12 +74,14 @@ class ShopSeeder extends Seeder
                     'category_id' => $categoryIds[$category],
                     'name' => $name,
                     'short_description' => $short,
-                    'description' => $short,
+                    'description' => $short."\n\n".$story,
                     'price' => $price,
                     'compare_at_price' => $offers[$name][0] ?? null,
                     'discount_percent' => $offers[$name][1] ?? null,
                     'image' => '/assets/frontend/common/'.$image,
                     'card_color' => $color,
+                    'colors' => $colors,
+                    'sizes' => ['L', 'M', 'S'],
                     'rating' => 4.9,
                     'is_featured' => $featured,
                     'is_best_seller' => $bestSeller,

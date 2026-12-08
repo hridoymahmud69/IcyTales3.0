@@ -91,7 +91,11 @@ Reusable storefront building blocks that already exist — **use them before wri
 | `TeamMemberCard` | Circle portrait + name/role + social circles (About carousel, Team grid); data in `Composables/teamMembers.js` |
 | `LegalContent` | Document layout for Privacy / Terms (`heading`, `intro`, `sections`, `outro`) |
 | `ProductCarousel` props | `itemClass` (slide widths, default 4-up) and `dotsClass`; reuse it for any paged card row (e.g. reviews 3-up) |
-| `useCart()` | `addToCart(product)` for every product grid (toast until the cart routes exist) |
+| `useCart()` | `addToCart(product, {quantity, color, size}?, visitOptions?)` → posts to `cart.add`; the server picks the first colour/size when none are sent |
+| `QuantityStepper` | "- n +" pill, `v-model`, `size="md" \| "sm"` (product page / cart rows) |
+| `Cart/OrderSummary` | Order Summary card (totals, coupon form when `editable-coupon`); CTA goes in the default slot |
+| `Composables/money.js` | `money(v)` → "$4.99", `amount(v)` → "4.99" |
+| `App\Services\CartService` | Session cart (`cart` = `[lineKey => {product_id, quantity, color, size}]`, `cart_coupon`); `summary()` returns server-side totals. Never trust client prices |
 
 ## 5. Design implementation rules (Figma → code)
 
@@ -199,14 +203,15 @@ Reusable storefront building blocks that already exist — **use them before wri
 | 1 | Foundation: tokens, fonts, layout, header, footer, shared components | `feat/storefront-homepage` | ✅ Done |
 | 2 | Homepage (home 1) | `feat/storefront-homepage` | ✅ Done |
 | 3 | Shared `PageBanner` + About, Team, Reviews, Special Offers, FAQ, Privacy, Terms, Contact | `feat/storefront-content-pages` | ✅ Done (awaiting review/commit) |
-| 4 | Shop (Layout 1), Single Product 1, Cart (session), Checkout (orders) → Thank You | TBD | Planned |
+| 4 | Shop (Layout 1), Single Product 1, Cart (session), Checkout (orders) → Thank You | `feat/storefront-shop` | ✅ Done (awaiting review/commit) |
 | 5 | 404 (via exception rendering), Coming Soon, final responsive/QA pass | TBD | Planned |
 
 ### Current progress (update as pages land)
 
 - [x] Phase 3: `/about`, `/team`, `/reviews`, `/special-offers`, `/faq`, `/privacy-policy`, `/terms-and-conditions`, `/contact` (+ `contact.store` → `contact_messages`)
 - [x] Products have `compare_at_price` + `discount_percent` (Special Offers ribbons, seeded from the design)
-- [ ] Phase 4: Shop, Single Product, Cart, Checkout, Thank You (replace the `useCart` toast with real `cart.add`)
+- [x] Phase 4: `/shop` (query-string filters: `q`, `categories[]`, `min_price`, `max_price`, `sort`, `view`; 9 per page), `/shop/{slug}`, `/cart` (+ add/update/remove, coupon apply/remove), `/checkout` (→ `orders` + `order_items`, cash on delivery), `/checkout/thank-you`
+- [x] Products have `colors` (JSON `[{name, hex}]`) and `sizes` (JSON); `product_images` holds extra gallery shots (empty for now); `coupons` seeded by `CouponSeeder` (VEGAN20); flat shipping in `config/shop.php`
 - [ ] Phase 5: 404, Coming Soon, QA pass
 
 Data decisions agreed with the user: catalogue, contact messages, newsletter subscribers and orders are **MySQL-backed**; the cart is stored in the **session** (`cart` = `[product_id => quantity]`).
