@@ -122,6 +122,22 @@
     "Click here to see" : "Click here to see",
     "If the email exists, we have sent a password reset link." : "If the email exists, we have sent a password reset link.",
     "Load more" : "Load more",
-    "Loading..." : "Loading..."
+    "Loading..." : "Loading...",
+    "Catalogue": "Catalogue",
+    "Sales": "Sales",
+    "Customers": "Customers",
+    "Content": "Content",
+    "Products": "Products",
+    "Categories": "Categories",
+    "Coupons": "Coupons",
+    "Reviews": "Reviews",
+    "Orders": "Orders",
+    "Messages": "Messages",
+    "Subscribers": "Subscribers",
+    "Pages": "Pages",
+    "Testimonials": "Testimonials",
+    "Team": "Team",
+    "FAQs": "FAQs",
+    "Site Settings": "Site Settings"
 }
 

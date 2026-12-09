@@ -99,6 +99,9 @@ request overrides it; Phase A updates CLAUDE.md §1/§11/§12 to describe the ne
    `tests/Pest.php`-compatible form creating roles/permissions on guard `admin`.
 7. Tests: nav-gated routes redirect guests to `admin-login`, 403 without permission.
 
+_As built:_ `PageHeader` became `AdminPage` (layout + `<Head>` + heading/actions + permission
+fallback); per-model policies are added with each resource's phase, not here.
+
 ## Phase B — Catalogue management (branch `feat/admin-catalogue`)
 
 - **Categories** CRUD: name, slug (auto from name, editable, unique), image, order.

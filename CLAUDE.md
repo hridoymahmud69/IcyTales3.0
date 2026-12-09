@@ -15,7 +15,7 @@ Two independent surfaces live in one codebase:
 | **Storefront** (public) | Marketing site + shop | `resources/js/Layouts/FrontendLayout.vue` | IcyTales design (Berkshire Swash / Archivo, pink + purple) |
 | **Admin** (`/admin/*`) | Back office | `resources/js/Layouts/AuthenticatedLayout.vue` | shadcn-vue defaults, Outfit font |
 
-Changes to one surface must never alter the other.
+Changes to one surface must never alter the other's look and feel. Since the dynamic-website plan (`.claude/dynamic-website-implementation-plan.md`, phases A–G) the **admin manages the storefront**: catalogue, orders, customers, site settings and page content are edited in `/admin` and rendered by the storefront.
 
 ## 2. Tech stack (actual installed versions)
 
@@ -63,6 +63,22 @@ The local site is served by Laragon at **http://website_template.test**.
 - **Line endings**: the repo is LF (`.editorconfig`). On Windows, scripts that rewrite files (e.g. Python) can introduce CRLF — normalise before committing.
 
 ## 4. Directory map (storefront)
+
+Admin (storefront management):
+
+```
+app/Http/Controllers/SuperAdmin/      # admin controllers (thin; Gate::authorize via policies)
+app/Http/Requests/SuperAdmin/         # admin FormRequests
+app/Policies/AdminPolicy.php          # base policy: child sets $permission (admin guard)
+app/Services/SiteContentService.php   # editable content: config/site_content.php defaults + settings overrides (cached)
+app/Services/ImageUploadService.php   # uploads → public disk, stores "/storage/<folder>/<file>"
+app/Models/Concerns/HasSortOrder.php  # sort_order: append on create, moveUp()/moveDown(), ordered()
+database/seeders/ShopPermissionSeeder.php  # admin permissions (idempotent)
+resources/js/Components/Admin/       # AdminPage, ImageInput, MoneyInput, RepeaterField, SortButtons, StatusBadge, EmptyRow
+resources/js/Pages/SuperAdmin/<Resource>/  # Index.vue + Form.vue per resource
+```
+
+Storefront:
 
 ```
 app/Http/Controllers/Frontend/        # one controller per page/feature (invokable for simple pages)
@@ -191,7 +207,7 @@ Reusable storefront building blocks that already exist — **use them before wri
 ## 11. Hard restrictions
 
 - Do not change framework/package versions or replace the stack (no React, no TypeScript migration, no CSS framework swap).
-- Do not modify admin pages, admin layout, auth flows or the API to serve storefront needs.
+- Admin changes are limited to managing the storefront (per `.claude/dynamic-website-implementation-plan.md`); don't change auth flows or the API, and keep the admin's own look (shadcn, Outfit).
 - Do not build Blog pages or non-first Figma variations.
 - Do not introduce new dependencies without the user's approval.
 - Do not hard-code temporary Figma URLs, secrets, or environment-specific absolute URLs.
@@ -208,6 +224,26 @@ Reusable storefront building blocks that already exist — **use them before wri
 | 3 | Shared `PageBanner` + About, Team, Reviews, Special Offers, FAQ, Privacy, Terms, Contact | `feat/storefront-content-pages` | ✅ Done (awaiting review/commit) |
 | 4 | Shop (Layout 1), Single Product 1, Cart (session), Checkout (orders) → Thank You | `feat/storefront-shop` | ✅ Done (awaiting review/commit) |
 | 5 | 404 (via exception rendering), Coming Soon, final responsive/QA pass | `feat/storefront-final-pages` | ✅ Done (3 image swaps deferred, see below) |
+
+### Dynamic website (admin management) — `.claude/dynamic-website-implementation-plan.md`
+
+| Phase | Scope | Branch | Status |
+|---|---|---|---|
+| A | Admin foundation: toasts, grouped nav, shared admin components, permissions, uploads, ordering, site-content service | `feature/dynamic-content-management` (merged, PR #5); gaps closed on `feat/admin-foundation` | ✅ Done |
+| B | Catalogue: products, categories, coupons | `feat/admin-catalogue` | ⏳ Next |
+| C | Sales & customers: orders, messages, subscribers, dashboard | `feat/admin-sales` | |
+| D | Site settings: general, contact, socials, SEO, store | `feat/admin-settings` | |
+| E | Content: testimonials, team, FAQs, page sections | `feat/admin-content` | |
+| F | Product reviews, wishlist, header search, dead links | `feat/storefront-engagement` | |
+| G | QA, docs, handover | `feat/admin-qa` | |
+
+Admin conventions:
+- Nav items live in `groups` in `AuthenticatedLayout.vue`; an item shows only when its route exists **and** the admin has its permission.
+- Permissions are checked on the **`admin` guard** (`checkPermissionTo($perm, 'admin')` in `AdminPolicy`); `hasPermissionTo()` without a guard throws outside admin requests.
+- Tests log in with `actingAsAdmin([...permissions])` (tests/Pest.php).
+- Each resource's policy (`extends AdminPolicy`, sets `$permission`) is added in the phase that builds its admin screen.
+- Uploads need the `public/storage` link (`php artisan storage:link`).
+- Editable content: add fields to `config/site_content.php` with defaults equal to the current copy; never store HTML from admins.
 
 ### Current progress (update as pages land)
 
