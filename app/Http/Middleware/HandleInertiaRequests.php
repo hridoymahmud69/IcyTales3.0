@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\CartService;
+use App\Services\SiteContentService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -58,6 +59,8 @@ class HandleInertiaRequests extends Middleware
                 'location' => $request->url(),
             ],
             'cart_count' => fn () => app(CartService::class)->count(),
+            // Admin-editable global content (config/site_content.php groups marked 'shared').
+            'site' => fn () => app(SiteContentService::class)->shared(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

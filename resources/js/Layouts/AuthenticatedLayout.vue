@@ -36,97 +36,209 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     BadgeCheck,
     ChevronRight,
+    CircleHelp,
     CircleUser,
-    Command,
+    FileText,
+    Inbox,
     LayoutDashboard,
     LogOut,
+    Mail,
+    Package,
+    Quote,
     Settings,
-    Settings2,
+    Shapes,
+    ShieldCheck,
+    ShoppingBag,
     SquareTerminal,
+    Star,
+    TicketPercent,
+    Users,
 } from 'lucide-vue-next';
-import { computed } from 'vue';
-import { Toaster } from 'vue-sonner';
+import { computed, watch } from 'vue';
+import { toast, Toaster } from 'vue-sonner';
 import 'vue-sonner/style.css';
 
 const page = usePage();
-const permissions = computed(() => page.props.auth.can);
+const permissions = computed(() => page.props.auth.can ?? {});
+const t = (key) => page.props.lang?.[key] ?? key;
 
-const data = {
-    user: {
-        name: 'shadcn',
-        email: 'm@example.com',
-        avatar: '/avatars/shadcn.jpg',
+// Controllers redirect with ->with('success'|'error', ...): show them as toasts.
+watch(
+    () => page.props.flash,
+    (flash) => {
+        if (flash?.success) toast.success(flash.success);
+        if (flash?.error) toast.error(flash.error);
     },
-    teams: [
-        {
-            name: 'Evil Corp.',
-            logo: Command,
-            plan: 'Free',
-        },
-    ],
-    navMain: [
-        {
-            title: page.props.lang['Dashboard'],
-            url: route('super_admin.dashboard'),
-            icon: LayoutDashboard,
-            hasPermission: true,
-            isActive: route().current('super_admin.dashboard'),
-        },
-        {
-            title: page.props.lang['Users'] ?? 'Users',
-            url: route('super_admin.users.index'),
-            icon: SquareTerminal,
-            isActive: route().current('super_admin.users.index'),
-            hasPermission: permissions.value['manage role-permission'] ?? false,
-        },
-        {
-            title:
-                page.props.lang['Roles & Permissions'] ?? 'Roles & Permissions',
-            url: '#',
-            icon: SquareTerminal,
-            hasPermission: permissions.value['manage role-permission'] ?? false,
-            isActive:
-                route().current('super_admin.permissions.index') ||
-                route().current('super_admin.roles.index') ||
-                route().current('super_admin.role.assign-permission') ||
-                route().current('super_admin.permission.assign-role'),
-            items: [
-                {
-                    title: 'Roles',
-                    url: route('super_admin.roles.index'),
-                },
-                {
-                    title: 'Permissions',
-                    url: route('super_admin.permissions.index'),
-                },
-            ],
-        },
-        {
-            title: page.props.lang['Settings'],
-            url: '#',
-            icon: Settings2,
-            items: [
-                {
-                    title: 'General',
-                    url: '#',
-                },
-                {
-                    title: 'Billing',
-                    url: '#',
-                },
-            ],
-        },
-    ],
-    settings: [
-        {
-            name: page.props.lang['Settings'],
-            url: route('super_admin.settings.index'),
-            icon: Settings,
-            hasPermission: permissions.value['manage setting'] ?? false,
-            isActive: route().current('super_admin.settings.index'),
-        },
-    ],
-};
+    { immediate: true },
+);
+
+/**
+ * Sidebar menu. An item shows only when its route exists (screens are added
+ * phase by phase) and the admin has its permission. `active` is a route
+ * pattern; it defaults to the item's route with ".index" → ".*".
+ */
+const groups = [
+    {
+        label: 'Platform',
+        items: [
+            {
+                title: 'Dashboard',
+                route: 'super_admin.dashboard',
+                icon: LayoutDashboard,
+            },
+            {
+                title: 'Users',
+                route: 'super_admin.users.index',
+                icon: SquareTerminal,
+                permission: 'manage role-permission',
+            },
+        ],
+    },
+    {
+        label: 'Catalogue',
+        items: [
+            {
+                title: 'Products',
+                route: 'super_admin.products.index',
+                icon: Package,
+                permission: 'manage catalogue',
+            },
+            {
+                title: 'Categories',
+                route: 'super_admin.categories.index',
+                icon: Shapes,
+                permission: 'manage catalogue',
+            },
+            {
+                title: 'Coupons',
+                route: 'super_admin.coupons.index',
+                icon: TicketPercent,
+                permission: 'manage catalogue',
+            },
+            {
+                title: 'Reviews',
+                route: 'super_admin.reviews.index',
+                icon: Star,
+                permission: 'manage customers',
+            },
+        ],
+    },
+    {
+        label: 'Sales',
+        items: [
+            {
+                title: 'Orders',
+                route: 'super_admin.orders.index',
+                icon: ShoppingBag,
+                permission: 'manage orders',
+            },
+        ],
+    },
+    {
+        label: 'Customers',
+        items: [
+            {
+                title: 'Messages',
+                route: 'super_admin.messages.index',
+                icon: Inbox,
+                permission: 'manage customers',
+            },
+            {
+                title: 'Subscribers',
+                route: 'super_admin.subscribers.index',
+                icon: Mail,
+                permission: 'manage customers',
+            },
+        ],
+    },
+    {
+        label: 'Content',
+        items: [
+            {
+                title: 'Pages',
+                route: 'super_admin.pages.index',
+                icon: FileText,
+                permission: 'manage content',
+            },
+            {
+                title: 'Testimonials',
+                route: 'super_admin.testimonials.index',
+                icon: Quote,
+                permission: 'manage content',
+            },
+            {
+                title: 'Team',
+                route: 'super_admin.team.index',
+                icon: Users,
+                permission: 'manage content',
+            },
+            {
+                title: 'FAQs',
+                route: 'super_admin.faqs.index',
+                icon: CircleHelp,
+                permission: 'manage content',
+            },
+        ],
+    },
+    {
+        label: 'Settings',
+        items: [
+            {
+                title: 'Site Settings',
+                route: 'super_admin.settings.index',
+                icon: Settings,
+                permission: 'manage setting',
+            },
+            {
+                title: 'Roles & Permissions',
+                icon: ShieldCheck,
+                permission: 'manage role-permission',
+                active: [
+                    'super_admin.roles.index',
+                    'super_admin.permissions.index',
+                    'super_admin.role.assign-permission',
+                    'super_admin.permission.assign-role',
+                ],
+                children: [
+                    { title: 'Roles', route: 'super_admin.roles.index' },
+                    {
+                        title: 'Permissions',
+                        route: 'super_admin.permissions.index',
+                    },
+                ],
+            },
+        ],
+    },
+];
+
+const isActive = (item) =>
+    []
+        .concat(item.active ?? item.route.replace(/\.index$/, '.*'))
+        .some((name) => route().current(name));
+
+const visible = (item) =>
+    route().has(item.route ?? item.children[0].route) &&
+    (!item.permission || permissions.value[item.permission] === true);
+
+const navGroups = computed(() =>
+    groups
+        .map((group) => ({
+            label: t(group.label),
+            items: group.items.filter(visible).map((item) => ({
+                ...item,
+                title: t(item.title),
+                url: item.route ? route(item.route) : null,
+                isActive: isActive(item),
+                children: item.children?.map((child) => ({
+                    ...child,
+                    title: t(child.title),
+                    url: route(child.route),
+                    isActive: route().current(child.route),
+                })),
+            })),
+        }))
+        .filter((group) => group.items.length),
+);
 </script>
 
 <template>
@@ -177,98 +289,69 @@ const data = {
                     </SidebarMenu>
                 </SidebarHeader>
                 <SidebarContent>
-                    <SidebarGroup>
-                        <SidebarGroupLabel>{{
-                            $page.props.lang.Platform
-                        }}</SidebarGroupLabel>
+                    <SidebarGroup v-for="group in navGroups" :key="group.label">
+                        <SidebarGroupLabel>{{ group.label }}</SidebarGroupLabel>
                         <SidebarMenu>
-                            <div v-for="item in data.navMain" :key="item.title">
-                                <template v-if="item.hasPermission">
-                                    <template v-if="item.items?.length">
-                                        <Collapsible
-                                            :default-open="item.isActive"
-                                            class="group/collapsible"
-                                        >
-                                            <SidebarMenuItem>
-                                                <CollapsibleTrigger as-child>
-                                                    <SidebarMenuButton
-                                                        :tooltip="item.title"
-                                                    >
-                                                        <component
-                                                            :is="item.icon"
-                                                        />
-                                                        <span>{{
-                                                            item.title
-                                                        }}</span>
-                                                        <ChevronRight
-                                                            class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
-                                                        />
-                                                    </SidebarMenuButton>
-                                                </CollapsibleTrigger>
-                                                <CollapsibleContent>
-                                                    <SidebarMenuSub>
-                                                        <SidebarMenuSubItem
-                                                            v-for="subItem in item.items"
-                                                            :key="subItem.title"
-                                                        >
-                                                            <SidebarMenuSubButton
-                                                                as-child
-                                                            >
-                                                                <Link
-                                                                    :href="
-                                                                        subItem.url
-                                                                    "
-                                                                >
-                                                                    <span>{{
-                                                                        subItem.title
-                                                                    }}</span>
-                                                                </Link>
-                                                            </SidebarMenuSubButton>
-                                                        </SidebarMenuSubItem>
-                                                    </SidebarMenuSub>
-                                                </CollapsibleContent>
-                                            </SidebarMenuItem>
-                                        </Collapsible>
-                                    </template>
-
-                                    <template v-else>
-                                        <SidebarMenuItem>
-                                            <SidebarMenuButton
-                                                :class="{ 'is-active': true }"
-                                                :tooltip="item.title"
-                                                as-child
-                                            >
-                                                <Link :href="item.url">
-                                                    <component
-                                                        :is="item.icon"
-                                                    />
-                                                    <span>{{
-                                                        item.title
-                                                    }}</span>
-                                                </Link>
-                                            </SidebarMenuButton>
-                                        </SidebarMenuItem>
-                                    </template>
-                                </template>
-                            </div>
-                        </SidebarMenu>
-                    </SidebarGroup>
-                    <SidebarGroup class="group-data-[collapsible=icon]:hidden">
-                        <SidebarGroupLabel>{{
-                            $page.props.lang['Settings']
-                        }}</SidebarGroupLabel>
-                        <SidebarMenu>
-                            <SidebarMenuItem
-                                v-for="item in data.settings"
-                                :key="item.name"
+                            <template
+                                v-for="item in group.items"
+                                :key="item.title"
                             >
-                                <SidebarMenuButton as-child>
-                                    <a :href="item.url">
-                                        <component :is="item.icon" />
-                                        <span>{{ item.name }}</span>
-                                    </a>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
+                                <Collapsible
+                                    v-if="item.children"
+                                    :default-open="item.isActive"
+                                    as-child
+                                    class="group/collapsible"
+                                >
+                                    <SidebarMenuItem>
+                                        <CollapsibleTrigger as-child>
+                                            <SidebarMenuButton
+                                                :tooltip="item.title"
+                                                :is-active="item.isActive"
+                                            >
+                                                <component :is="item.icon" />
+                                                <span>{{ item.title }}</span>
+                                                <ChevronRight
+                                                    class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                                                />
+                                            </SidebarMenuButton>
+                                        </CollapsibleTrigger>
+                                        <CollapsibleContent>
+                                            <SidebarMenuSub>
+                                                <SidebarMenuSubItem
+                                                    v-for="child in item.children"
+                                                    :key="child.title"
+                                                >
+                                                    <SidebarMenuSubButton
+                                                        as-child
+                                                        :is-active="
+                                                            child.isActive
+                                                        "
+                                                    >
+                                                        <Link :href="child.url">
+                                                            <span>{{
+                                                                child.title
+                                                            }}</span>
+                                                        </Link>
+                                                    </SidebarMenuSubButton>
+                                                </SidebarMenuSubItem>
+                                            </SidebarMenuSub>
+                                        </CollapsibleContent>
+                                    </SidebarMenuItem>
+                                </Collapsible>
+
+                                <SidebarMenuItem v-else>
+                                    <SidebarMenuButton
+                                        as-child
+                                        :tooltip="item.title"
+                                        :is-active="item.isActive"
+                                    >
+                                        <Link :href="item.url">
+                                            <component :is="item.icon" />
+                                            <span>{{ item.title }}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            </template>
                         </SidebarMenu>
                     </SidebarGroup>
                 </SidebarContent>
