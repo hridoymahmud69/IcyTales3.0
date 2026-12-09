@@ -23,6 +23,8 @@ const form = useForm({
     min_subtotal: props.coupon?.min_subtotal
         ? Number(props.coupon.min_subtotal)
         : null,
+    max_uses: props.coupon?.max_uses ?? null,
+    once_per_customer: props.coupon?.once_per_customer ?? false,
     is_active: props.coupon?.is_active ?? true,
     starts_at: props.coupon?.starts_at ?? '',
     expires_at: props.coupon?.expires_at ?? '',
@@ -152,6 +154,41 @@ const types = [
                 />
                 <p class="mt-1 text-xs text-gray-500">Empty = never.</p>
                 <InputError :message="form.errors.expires_at" class="mt-2" />
+            </div>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2">
+            <div>
+                <Label for="max_uses">Total uses allowed</Label>
+                <Input
+                    id="max_uses"
+                    v-model="form.max_uses"
+                    type="number"
+                    min="1"
+                    step="1"
+                    class="mt-2"
+                />
+                <p class="mt-1 text-xs text-gray-500">
+                    Empty = unlimited. Cancelled orders give their use back.
+                </p>
+                <InputError :message="form.errors.max_uses" class="mt-2" />
+            </div>
+            <div class="flex items-start gap-3 sm:pt-7">
+                <Switch
+                    id="once_per_customer"
+                    v-model="form.once_per_customer"
+                    class="mt-0.5"
+                />
+                <div>
+                    <Label for="once_per_customer">Once per customer</Label>
+                    <p class="text-xs text-gray-500">
+                        Each email address can use the code on one order.
+                    </p>
+                    <InputError
+                        :message="form.errors.once_per_customer"
+                        class="mt-2"
+                    />
+                </div>
             </div>
         </div>
 

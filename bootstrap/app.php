@@ -1,13 +1,21 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RejectHoneypot;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -58,18 +66,19 @@ return Application::configure(basePath: dirname(__DIR__))
         // });
 
         $middleware->web(append: [
-            \App\Http\Middleware\HandleInertiaRequests::class,
-            \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
+            HandleInertiaRequests::class,
+            AddLinkHeadersForPreloadedAssets::class,
         ])->alias([
             'precognitive' => HandlePrecognitiveRequests::class,
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'honeypot' => RejectHoneypot::class,
         ]);
 
         $middleware->statefulApi();
         $middleware->group('api', [
-            \Illuminate\Session\Middleware\StartSession::class,
+            StartSession::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
@@ -95,6 +104,16 @@ return Application::configure(basePath: dirname(__DIR__))
             return Inertia::render('Frontend/NotFoundPage')
                 ->toResponse($request)
                 ->setStatusCode(404);
+        });
+
+        // Storefront forms are rate limited (throttle:storefront-forms): tell the visitor
+        // in a toast instead of showing an error page. Admin, API and JSON keep the default 429.
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            if ($request->is('admin', 'admin/*', 'api/*') || $request->expectsJson()) {
+                return null;
+            }
+
+            return back()->with('error', 'Too many tries in a short time. Please wait a minute and try again.');
         });
 
         $exceptions->render(function (AuthenticationException $e, Request $request) {

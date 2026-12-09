@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Coupon extends Model
 {
@@ -18,6 +19,8 @@ class Coupon extends Model
         return [
             'value' => 'decimal:2',
             'min_subtotal' => 'decimal:2',
+            'max_uses' => 'integer',
+            'once_per_customer' => 'boolean',
             'is_active' => 'boolean',
             'starts_at' => 'datetime',
             'expires_at' => 'datetime',
@@ -34,9 +37,46 @@ class Coupon extends Model
             ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>=', now()));
     }
 
+    /**
+     * A coupon that can be used right now: active, in its date window, uses left.
+     */
     public static function findRedeemable(string $code): ?self
     {
-        return static::redeemable()->where('code', strtoupper(trim($code)))->first();
+        $coupon = static::redeemable()->where('code', strtoupper(trim($code)))->first();
+
+        return $coupon && ! $coupon->isUsedUp() ? $coupon : null;
+    }
+
+    /**
+     * Orders that used this code. Orders keep the code as a snapshot.
+     *
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'coupon_code', 'code');
+    }
+
+    /**
+     * Uses that count towards the limits: cancelled orders give their use back.
+     */
+    public function usesCount(): int
+    {
+        return $this->orders()->countsTowardsRevenue()->count();
+    }
+
+    public function isUsedUp(?int $uses = null): bool
+    {
+        return $this->max_uses !== null && ($uses ?? $this->usesCount()) >= $this->max_uses;
+    }
+
+    /**
+     * Whether this email may not use the coupon again (one use per customer).
+     */
+    public function alreadyUsedBy(string $email): bool
+    {
+        return $this->once_per_customer
+            && $this->orders()->countsTowardsRevenue()->where('email', $email)->exists();
     }
 
     public function meetsMinimum(float $subtotal): bool

@@ -28,7 +28,8 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
 });
 
 Route::get('/', HomeController::class)->name('home');
-Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.subscribe');
+Route::post('/newsletter', [NewsletterController::class, 'store'])
+    ->middleware(['throttle:storefront-forms', 'honeypot'])->name('newsletter.subscribe');
 Route::controller(NewsletterController::class)->middleware('signed')->group(function () {
     Route::get('/newsletter/unsubscribe/{subscriber}', 'confirmUnsubscribe')
         ->name('newsletter.unsubscribe')->whereNumber('subscriber');
@@ -48,7 +49,8 @@ Route::controller(PageController::class)->group(function () {
 
 Route::get('/special-offers', SpecialOffersController::class)->name('special-offers');
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
-Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware(['throttle:storefront-forms', 'honeypot'])->name('contact.store');
 
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop/{product:slug}', [ShopController::class, 'show'])->name('shop.show');
@@ -57,7 +59,8 @@ Route::controller(CartController::class)->prefix('cart')->name('cart.')->group(f
     Route::get('/', 'index')->name('index');
     Route::post('/', 'store')->name('add');
     // Coupon routes first so "coupon" is never taken for a cart line key.
-    Route::post('/coupon', 'applyCoupon')->name('coupon.apply');
+    // Rate limited so codes can't be guessed by brute force.
+    Route::post('/coupon', 'applyCoupon')->middleware('throttle:storefront-forms')->name('coupon.apply');
     Route::delete('/coupon', 'removeCoupon')->name('coupon.remove');
     Route::patch('/{line}', 'update')->name('update')->where('line', '[a-z0-9-]+');
     Route::delete('/{line}', 'destroy')->name('remove')->where('line', '[a-z0-9-]+');
@@ -65,7 +68,7 @@ Route::controller(CartController::class)->prefix('cart')->name('cart.')->group(f
 
 Route::controller(CheckoutController::class)->prefix('checkout')->name('checkout.')->group(function () {
     Route::get('/', 'index')->name('index');
-    Route::post('/', 'store')->name('store');
+    Route::post('/', 'store')->middleware(['throttle:storefront-forms', 'honeypot'])->name('store');
     Route::get('/thank-you', 'thankYou')->name('thank-you');
 });
 

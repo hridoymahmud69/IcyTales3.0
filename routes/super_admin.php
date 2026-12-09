@@ -3,8 +3,11 @@
 use App\Http\Controllers\RolePermission\PermissionController;
 use App\Http\Controllers\RolePermission\RoleController;
 use App\Http\Controllers\SuperAdmin\CategoryController;
+use App\Http\Controllers\SuperAdmin\ContactMessageController;
 use App\Http\Controllers\SuperAdmin\CouponController;
 use App\Http\Controllers\SuperAdmin\DashboardController;
+use App\Http\Controllers\SuperAdmin\NewsletterSubscriberController;
+use App\Http\Controllers\SuperAdmin\OrderController;
 use App\Http\Controllers\SuperAdmin\ProductController;
 use App\Http\Controllers\SuperAdmin\SettingController;
 use App\Http\Controllers\SuperAdmin\UsersController;
@@ -47,5 +50,14 @@ Route::middleware(['auth:admin', 'role:super admin|admin'])->name('super_admin.'
     Route::resource('categories', CategoryController::class);
     Route::post('/categories/{category}/reorder', [CategoryController::class, 'reorder'])->name('categories.reorder');
     Route::resource('coupons', CouponController::class);
+
+    // Sales & customers (records come from the storefront: no create/edit forms)
+    Route::resource('orders', OrderController::class)->only(['index', 'show']);
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
+    Route::resource('messages', ContactMessageController::class)->only(['index', 'show', 'destroy']);
+    Route::patch('/messages/{message}/unread', [ContactMessageController::class, 'markUnread'])->name('messages.unread');
+    // Before the resource so "export" is not taken for a subscriber id.
+    Route::get('/subscribers/export', [NewsletterSubscriberController::class, 'export'])->name('subscribers.export');
+    Route::resource('subscribers', NewsletterSubscriberController::class)->only(['index', 'show', 'destroy']);
 
 });

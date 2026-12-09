@@ -1,5 +1,6 @@
 <script setup>
 import OrderSummary from '@/Components/Frontend/Cart/OrderSummary.vue';
+import HoneypotField from '@/Components/Frontend/HoneypotField.vue';
 import PageBanner from '@/Components/Frontend/PageBanner.vue';
 import PillButton from '@/Components/Frontend/PillButton.vue';
 import { money } from '@/Composables/money';
@@ -28,6 +29,7 @@ const form = useForm({
     country: 'Australia',
     notes: '',
     payment_method: 'cod',
+    website: '', // honeypot
 });
 
 const fields = [
@@ -77,9 +79,10 @@ const labelClass = 'text-icy-body block text-[16px] leading-4 font-medium';
     <section class="pt-20 pb-20 xl:pt-[130px] xl:pb-[150px]">
         <form
             novalidate
-            class="mx-auto grid max-w-[1140px] gap-[60px] px-5 sm:px-[15px] lg:grid-cols-[minmax(0,1fr)_312px] lg:items-start"
+            class="relative mx-auto grid max-w-[1140px] gap-[60px] px-5 sm:px-[15px] lg:grid-cols-[minmax(0,1fr)_312px] lg:items-start"
             @submit.prevent="submit"
         >
+            <HoneypotField v-model="form.website" />
             <div>
                 <h2
                     class="text-icy-ink border-icy-line border-b pb-7 text-[18px] leading-6 font-bold"
@@ -230,6 +233,13 @@ const labelClass = 'text-icy-body block text-[16px] leading-4 font-medium';
                 :editable-coupon="false"
                 class="lg:sticky lg:top-8"
             >
+                <p
+                    v-if="form.errors.coupon"
+                    class="text-icy-pink mb-3 text-sm"
+                    role="alert"
+                >
+                    {{ form.errors.coupon }}
+                </p>
                 <PillButton
                     type="submit"
                     size="sm"

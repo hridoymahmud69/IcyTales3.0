@@ -231,9 +231,9 @@ Reusable storefront building blocks that already exist — **use them before wri
 | Phase | Scope | Branch | Status |
 |---|---|---|---|
 | A | Admin foundation: toasts, grouped nav, shared admin components, permissions, uploads, ordering, site-content service | `feature/dynamic-content-management` (merged, PR #5); gaps closed on `feat/admin-foundation` | ✅ Done |
-| B | Catalogue: products, categories, coupons | `feat/admin-catalogue` | ✅ Done (awaiting review/commit) |
-| C | Sales & customers: orders, messages, subscribers, dashboard | `feat/admin-sales` | ⏳ Next |
-| D | Site settings: general, contact, socials, SEO, store | `feat/admin-settings` | |
+| B | Catalogue: products, categories, coupons | `feat/admin-catalogue` | ✅ Done (merged, PR #7) |
+| C | Sales & customers: orders, messages, subscribers, dashboard | `feat/admin-sales` | ✅ Done (awaiting review/commit) |
+| D | Site settings: general, contact, socials, SEO, store | `feat/admin-settings` | ⏳ Next |
 | E | Content: testimonials, team, FAQs, page sections | `feat/admin-content` | |
 | F | Product reviews, wishlist, header search, dead links | `feat/storefront-engagement` | |
 | G | QA, docs, handover | `feat/admin-qa` | |
@@ -244,6 +244,12 @@ Admin conventions:
 - Tests log in with `actingAsAdmin([...permissions])` (tests/Pest.php).
 - Full `Route::resource(...)` (show included). Store/update redirect to the Show page (category/coupon create → Index). Form and Show pages use `<AdminPage width="form">` (centred `max-w-4xl` card).
 - Index screens: `ListsResources` trait (whitelisted `sort_by`, per page 10/20/30) + `useSearchAndSort(url, extraFilters)`; file uploads on edit post with `_method: 'put'` and `forceFormData`.
+- Records created by the storefront (orders, contact messages, subscribers) get Index + Show only; orders change status on Show (`orders.status`), with an opt-in "Email the customer" tick box (`OrderStatusChanged`, sent only when the status really changed). Opening a message marks it read (`read_at`). Subscriber CSV export streams and escapes formula characters.
+- Sidebar badges: an entry's `badge` key reads `page.props.admin_counts` (shared lazily, permission-gated).
+- Tests: `makeOrder($attributes, $items)` in tests/Pest.php.
+- Admin alerts: new orders (`NewOrderPlaced`) and contact messages (`NewContactMessage`) email every admin holding `manage orders` / `manage customers` (`App\Support\AdminRecipients::withPermission()`). All shop mail is queued: it only goes out while a queue worker runs (`composer dev`).
+- Coupons: optional `max_uses` and `once_per_customer`. Uses are counted from orders that are not cancelled (`Coupon::usesCount()`); `findRedeemable()` refuses used-up codes, and checkout re-checks under a row lock, returning a `coupon` validation error (the form keeps its input).
+- Public storefront POST forms use `->middleware(['throttle:storefront-forms', 'honeypot'])` (6 a minute per form and IP; a 429 becomes an error toast) and render `<HoneypotField v-model="form.website" />` inside a `relative` form. The coupon form is throttled only.
 - Products have `is_active`: every storefront product query uses `Product::active()` (cart add/lines included).
 - Each resource's policy (`extends AdminPolicy`, sets `$permission`) is added in the phase that builds its admin screen.
 - Uploads need the `public/storage` link (`php artisan storage:link`).

@@ -12,7 +12,7 @@ import { Link } from '@inertiajs/vue3';
                 href="/"
                 class="max-w-[200px] min-w-[100px] transition-all duration-300 md:max-w-[220px] lg:max-w-[290px]"
             >
-                <ApplicationLogo class="h-30 w-auto" />
+                <ApplicationLogo class="text-4xl" />
             </Link>
         </div>
 

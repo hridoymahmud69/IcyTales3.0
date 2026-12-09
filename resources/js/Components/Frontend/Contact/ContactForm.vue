@@ -1,4 +1,5 @@
 <script setup>
+import HoneypotField from '@/Components/Frontend/HoneypotField.vue';
 import PillButton from '@/Components/Frontend/PillButton.vue';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
 import { useForm } from '@inertiajs/vue3';
@@ -11,6 +12,7 @@ const form = useForm({
     email: '',
     phone: '',
     message: '',
+    website: '', // honeypot
 });
 
 const fields = [
@@ -47,7 +49,8 @@ const inputClass =
 </script>
 
 <template>
-    <form novalidate @submit.prevent="submit">
+    <form novalidate class="relative" @submit.prevent="submit">
+        <HoneypotField v-model="form.website" />
         <div class="grid gap-x-[26px] gap-y-[22px] sm:grid-cols-2">
             <div v-for="field in fields" :key="field.name">
                 <label

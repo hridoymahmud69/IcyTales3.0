@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Frontend\ContactMessageRequest;
 use App\Models\ContactMessage;
+use App\Notifications\NewContactMessage;
+use App\Support\AdminRecipients;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,7 +21,9 @@ class ContactController extends Controller
 
     public function store(ContactMessageRequest $request): RedirectResponse
     {
-        ContactMessage::create($request->validated());
+        $message = ContactMessage::create($request->validated());
+
+        Notification::send(AdminRecipients::withPermission('manage customers'), new NewContactMessage($message));
 
         return back()->with('success', 'Thanks for reaching out! We will get back to you shortly.');
     }

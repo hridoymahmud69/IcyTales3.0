@@ -36,6 +36,8 @@ class CouponRequest extends FormRequest
                 $this->input('type') === Coupon::TYPE_PERCENT ? 'max:100' : 'max:99999.99',
             ],
             'min_subtotal' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'max_uses' => ['nullable', 'integer', 'min:1', 'max:1000000'],
+            'once_per_customer' => ['boolean'],
             'is_active' => ['boolean'],
             'starts_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date', 'after_or_equal:starts_at'],

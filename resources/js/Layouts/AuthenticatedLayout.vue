@@ -39,10 +39,8 @@ import {
     CircleHelp,
     CircleUser,
     FileText,
-    Inbox,
     LayoutDashboard,
     LogOut,
-    Mail,
     Package,
     Quote,
     Settings,
@@ -133,22 +131,23 @@ const groups = [
                 icon: ShoppingBag,
                 permission: 'manage orders',
             },
-        ],
-    },
-    {
-        label: 'Customers',
-        items: [
             {
-                title: 'Messages',
-                route: 'super_admin.messages.index',
-                icon: Inbox,
-                permission: 'manage customers',
-            },
-            {
-                title: 'Subscribers',
-                route: 'super_admin.subscribers.index',
-                icon: Mail,
-                permission: 'manage customers',
+                title: 'Customers',
+                icon: Users,
+                children: [
+                    {
+                        title: 'Messages',
+                        route: 'super_admin.messages.index',
+                        permission: 'manage customers',
+                        // Key in page.props.admin_counts shown as a badge.
+                        badge: 'unread_messages',
+                    },
+                    {
+                        title: 'Subscribers',
+                        route: 'super_admin.subscribers.index',
+                        permission: 'manage customers',
+                    },
+                ],
             },
         ],
     },
@@ -235,6 +234,8 @@ const visible = (item) =>
         ? allowed(item) && visibleChildren(item).length > 0
         : shown(item);
 
+const badgeFor = (entry) => page.props.admin_counts?.[entry.badge] || 0;
+
 const navGroups = computed(() =>
     groups
         .map((group) => ({
@@ -250,8 +251,16 @@ const navGroups = computed(() =>
                           title: t(child.title),
                           url: route(child.route),
                           isActive: isActive(child),
+                          count: badgeFor(child),
                       }))
                     : undefined,
+                // A parent shows its children's total, e.g. while collapsed.
+                count: item.children
+                    ? visibleChildren(item).reduce(
+                          (sum, child) => sum + badgeFor(child),
+                          0,
+                      )
+                    : badgeFor(item),
             })),
         }))
         .filter((group) => group.items.length),
@@ -288,7 +297,7 @@ const navGroups = computed(() =>
                                                 "
                                             >
                                                 <ApplicationLogo
-                                                    class="h-auto w-[120px]"
+                                                    class="text-xl"
                                                 />
                                             </Link>
                                         </div>
@@ -327,8 +336,19 @@ const navGroups = computed(() =>
                                             >
                                                 <component :is="item.icon" />
                                                 <span>{{ item.title }}</span>
+                                                <span
+                                                    v-if="item.count"
+                                                    class="bg-primary text-primary-foreground ml-auto rounded-full px-1.5 text-[11px] leading-5 font-semibold tabular-nums group-data-[state=open]/collapsible:hidden"
+                                                    :aria-label="`${item.count} unread`"
+                                                    >{{ item.count }}</span
+                                                >
                                                 <ChevronRight
-                                                    class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                                                    :class="
+                                                        item.count
+                                                            ? 'ml-1 group-data-[state=open]/collapsible:ml-auto'
+                                                            : 'ml-auto'
+                                                    "
+                                                    class="transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
                                                 />
                                             </SidebarMenuButton>
                                         </CollapsibleTrigger>
@@ -348,6 +368,16 @@ const navGroups = computed(() =>
                                                             <span>{{
                                                                 child.title
                                                             }}</span>
+                                                            <span
+                                                                v-if="
+                                                                    child.count
+                                                                "
+                                                                class="bg-primary text-primary-foreground ml-auto rounded-full px-1.5 text-[11px] leading-5 font-semibold tabular-nums"
+                                                                :aria-label="`${child.count} unread`"
+                                                                >{{
+                                                                    child.count
+                                                                }}</span
+                                                            >
                                                         </Link>
                                                     </SidebarMenuSubButton>
                                                 </SidebarMenuSubItem>

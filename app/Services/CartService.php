@@ -149,6 +149,14 @@ class CartService
     }
 
     /**
+     * The code the visitor applied, whether or not it is still redeemable.
+     */
+    public function couponCode(): ?string
+    {
+        return session(self::COUPON_KEY);
+    }
+
+    /**
      * The applied coupon, if it is still redeemable.
      */
     public function coupon(): ?Coupon
