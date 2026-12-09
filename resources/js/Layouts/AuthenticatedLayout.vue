@@ -46,15 +46,12 @@ import {
     Package,
     Quote,
     Settings,
-    Shapes,
     ShieldCheck,
     ShoppingBag,
     SquareTerminal,
-    Star,
-    TicketPercent,
     Users,
 } from 'lucide-vue-next';
-import { computed, watch } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import { toast, Toaster } from 'vue-sonner';
 import 'vue-sonner/style.css';
 
@@ -63,14 +60,15 @@ const permissions = computed(() => page.props.auth.can ?? {});
 const t = (key) => page.props.lang?.[key] ?? key;
 
 // Controllers redirect with ->with('success'|'error', ...): show them as toasts.
-watch(
-    () => page.props.flash,
-    (flash) => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    },
-    { immediate: true },
-);
+// Admin pages wrap themselves in this layout, so it is created again on every
+// visit: show the flash once mounted (after <Toaster> exists, or the toast is
+// lost), then on later updates within the same page.
+const showFlash = (flash) => {
+    if (flash?.success) toast.success(flash.success);
+    if (flash?.error) toast.error(flash.error);
+};
+onMounted(() => showFlash(page.props.flash));
+watch(() => page.props.flash, showFlash);
 
 /**
  * Sidebar menu. An item shows only when its route exists (screens are added
@@ -99,27 +97,30 @@ const groups = [
         items: [
             {
                 title: 'Products',
-                route: 'super_admin.products.index',
                 icon: Package,
-                permission: 'manage catalogue',
-            },
-            {
-                title: 'Categories',
-                route: 'super_admin.categories.index',
-                icon: Shapes,
-                permission: 'manage catalogue',
-            },
-            {
-                title: 'Coupons',
-                route: 'super_admin.coupons.index',
-                icon: TicketPercent,
-                permission: 'manage catalogue',
-            },
-            {
-                title: 'Reviews',
-                route: 'super_admin.reviews.index',
-                icon: Star,
-                permission: 'manage customers',
+                // Each child is shown only if its route exists and the admin may use it.
+                children: [
+                    {
+                        title: 'All Products',
+                        route: 'super_admin.products.index',
+                        permission: 'manage catalogue',
+                    },
+                    {
+                        title: 'Categories',
+                        route: 'super_admin.categories.index',
+                        permission: 'manage catalogue',
+                    },
+                    {
+                        title: 'Coupons',
+                        route: 'super_admin.coupons.index',
+                        permission: 'manage catalogue',
+                    },
+                    {
+                        title: 'Reviews',
+                        route: 'super_admin.reviews.index',
+                        permission: 'manage customers',
+                    },
+                ],
             },
         ],
     },
@@ -211,14 +212,28 @@ const groups = [
     },
 ];
 
-const isActive = (item) =>
-    []
-        .concat(item.active ?? item.route.replace(/\.index$/, '.*'))
-        .some((name) => route().current(name));
+// Route patterns that highlight an entry: `active`, or its route with ".index" → ".*"
+// (so a record's show/edit pages highlight its list).
+const patterns = (entry) =>
+    [].concat(entry.active ?? entry.route.replace(/\.index$/, '.*'));
+
+const isActive = (entry) =>
+    entry.children && !entry.active
+        ? entry.children.some(isActive)
+        : patterns(entry).some((name) => route().current(name));
+
+const allowed = (entry) =>
+    !entry.permission || permissions.value[entry.permission] === true;
+
+// A link shows only when its route exists (screens land phase by phase) and is allowed.
+const shown = (entry) => route().has(entry.route) && allowed(entry);
+
+const visibleChildren = (item) => item.children.filter(shown);
 
 const visible = (item) =>
-    route().has(item.route ?? item.children[0].route) &&
-    (!item.permission || permissions.value[item.permission] === true);
+    item.children
+        ? allowed(item) && visibleChildren(item).length > 0
+        : shown(item);
 
 const navGroups = computed(() =>
     groups
@@ -229,12 +244,14 @@ const navGroups = computed(() =>
                 title: t(item.title),
                 url: item.route ? route(item.route) : null,
                 isActive: isActive(item),
-                children: item.children?.map((child) => ({
-                    ...child,
-                    title: t(child.title),
-                    url: route(child.route),
-                    isActive: route().current(child.route),
-                })),
+                children: item.children
+                    ? visibleChildren(item).map((child) => ({
+                          ...child,
+                          title: t(child.title),
+                          url: route(child.route),
+                          isActive: isActive(child),
+                      }))
+                    : undefined,
             })),
         }))
         .filter((group) => group.items.length),

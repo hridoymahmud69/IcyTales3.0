@@ -3,7 +3,7 @@ import InputError from '@/Components/InputError.vue';
 import { Button } from '@/Components/ui/button';
 import { Label } from '@/Components/ui/label';
 import { ImageOff, Upload, X } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 /**
  * Image upload field with preview. v-model is the chosen File (null = keep the
@@ -50,6 +50,14 @@ const clear = () => {
     if (input.value) input.value.value = '';
     if (props.removable && props.current) remove.value = true;
 };
+
+// The parent cleared the file (e.g. form.reset() after saving): drop the preview.
+watch(file, (value) => {
+    if (!value) {
+        revoke();
+        if (input.value) input.value.value = '';
+    }
+});
 
 onBeforeUnmount(revoke);
 </script>

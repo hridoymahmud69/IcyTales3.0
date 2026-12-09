@@ -2,7 +2,12 @@ import { router, usePage } from '@inertiajs/vue3';
 import throttle from 'lodash/throttle';
 import { ref } from 'vue';
 
-export default function useSearchAndSort(url) {
+/**
+ * Index-screen query state. `extra` is an optional reactive object of further
+ * filters (e.g. { category, status }) sent along with search/sort/per_page;
+ * call applyFilters() after changing one.
+ */
+export default function useSearchAndSort(url, extra = {}) {
     const inertiaPage = usePage();
     const search = ref(inertiaPage.props.filters.search || '');
     const sort_by = ref(inertiaPage.props.filters.sort_by || '');
@@ -50,6 +55,7 @@ export default function useSearchAndSort(url) {
                 sort_type: sort_type.value,
                 per_page: per_page.value,
                 page: page.value,
+                ...extra,
             },
             {
                 preserveState: true,
@@ -57,6 +63,11 @@ export default function useSearchAndSort(url) {
             },
         );
     }
+    function applyFilters() {
+        page.value = 1;
+        filterResults();
+    }
+
     return {
         search,
         sort_by,
@@ -67,5 +78,6 @@ export default function useSearchAndSort(url) {
         updateSort,
         updatePerPage,
         updatePage,
+        applyFilters,
     };
 }

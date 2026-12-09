@@ -52,13 +52,13 @@ request overrides it; Phase A updates CLAUDE.md §1/§11/§12 to describe the ne
      remove it and run `php artisan storage:link`.
 6. **Admin conventions to follow (and fix):**
    - Routes in `routes/super_admin.php` group (`auth:admin`, `role:super admin|admin`, name
-     `super_admin.`, prefix `admin`); new resources use `Route::resource(...)->except('show')`
+     `super_admin.`, prefix `admin`); new resources use `Route::resource(...)` (with show)
      names `super_admin.<plural>.*`.
    - Controllers in `app/Http/Controllers/SuperAdmin/`, thin; authorization via **policies**
      (`Gate::authorize`, like `SettingController` + `SettingPolicy`), validation in
      **FormRequests** under `app/Http/Requests/SuperAdmin/`, `sort_by` whitelisted.
-   - Pages under `resources/js/Pages/SuperAdmin/<Resource>/{Index,Form}.vue` (one Form for
-     create/edit), copying `Role/Index.vue`: card wrapper, shadcn `Table`, `SearchInput` +
+   - Pages under `resources/js/Pages/SuperAdmin/<Resource>/{Index,Create,Edit,Show}.vue` (shared
+     fields in a `<Resource>Editor.vue` component, never a `Form.vue` page), copying `Role/Index.vue`: card wrapper, shadcn `Table`, `SearchInput` +
      `useSearchAndSort`, `Pagination`, row `DropdownMenu`, `Confirm.vue` for deletes, `useForm`,
      `InputError`, `$page.props.lang[...] ?? '...'` strings (add keys to `lang/en.json`).
    - Avoid copying known bugs: mustache in `<Head title>`, hardcoded URLs (use `route()`),

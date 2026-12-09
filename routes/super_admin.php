@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\RolePermission\PermissionController;
 use App\Http\Controllers\RolePermission\RoleController;
+use App\Http\Controllers\SuperAdmin\CategoryController;
+use App\Http\Controllers\SuperAdmin\CouponController;
 use App\Http\Controllers\SuperAdmin\DashboardController;
+use App\Http\Controllers\SuperAdmin\ProductController;
 use App\Http\Controllers\SuperAdmin\SettingController;
 use App\Http\Controllers\SuperAdmin\UsersController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,11 +34,18 @@ Route::middleware(['auth:admin', 'role:super admin|admin'])->name('super_admin.'
 
     // Users
     Route::get('/users', [UsersController::class, 'index'])->name('users.index');
-    
+
     // setting
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
 
-    
+    // Catalogue
+    Route::resource('products', ProductController::class);
+    Route::post('/products/{product}/reorder', [ProductController::class, 'reorder'])->name('products.reorder');
+    Route::post('/product-images/{image}/reorder', [ProductController::class, 'reorderImage'])->name('product-images.reorder');
+    Route::delete('/product-images/{image}', [ProductController::class, 'destroyImage'])->name('product-images.destroy');
+    Route::resource('categories', CategoryController::class);
+    Route::post('/categories/{category}/reorder', [CategoryController::class, 'reorder'])->name('categories.reorder');
+    Route::resource('coupons', CouponController::class);
 
 });

@@ -13,7 +13,7 @@ const props = defineProps({
     description: { type: String, default: null },
     // Permission from page.props.auth.can required to see the content.
     permission: { type: String, default: null },
-    // Narrow forms use a max width; tables use the full width.
+    // Forms and detail views sit in a centred, narrower card; tables use the full width.
     width: { type: String, default: 'wide' }, // wide | form
 });
 
@@ -32,7 +32,10 @@ const t = (key) => page.props.lang?.[key] ?? key;
             <div class="max-w-8xl mx-auto space-y-6 sm:px-6 lg:px-8">
                 <div
                     v-if="allowed"
-                    class="bg-white p-4 shadow-sm sm:rounded-lg sm:p-8 dark:bg-gray-800"
+                    :class="[
+                        'bg-white p-4 shadow-sm sm:rounded-lg sm:p-8 dark:bg-gray-800',
+                        width === 'form' && 'mx-auto max-w-4xl',
+                    ]"
                 >
                     <div
                         class="flex flex-wrap items-start justify-between gap-4 pb-5"
@@ -58,9 +61,7 @@ const t = (key) => page.props.lang?.[key] ?? key;
                         </div>
                     </div>
 
-                    <div :class="width === 'form' ? 'max-w-3xl' : ''">
-                        <slot />
-                    </div>
+                    <slot />
                 </div>
                 <div
                     v-else

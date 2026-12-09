@@ -99,7 +99,7 @@ class CartService
 
     /**
      * Cart lines joined with live catalogue data. Lines whose product no longer
-     * exists are dropped from the session.
+     * exists or was switched off by the admin are dropped from the session.
      *
      * @return Collection<int, array<string, mixed>>
      */
@@ -110,7 +110,7 @@ class CartService
             return collect();
         }
 
-        $products = Product::whereIn('id', array_column($cart, 'product_id'))
+        $products = Product::active()->whereIn('id', array_column($cart, 'product_id'))
             ->get(['id', 'name', 'slug', 'price', 'image', 'card_color'])
             ->keyBy('id');
 

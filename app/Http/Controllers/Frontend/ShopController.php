@@ -22,7 +22,7 @@ class ShopController extends Controller
     {
         $filters = $this->filters($request);
 
-        $products = Product::query()
+        $products = Product::active()
             ->filter($filters)
             ->paginate(config('shop.per_page'), self::CARD_COLUMNS)
             ->withQueryString();
@@ -30,12 +30,12 @@ class ShopController extends Controller
         return Inertia::render('Frontend/ShopPage', [
             'products' => $products,
             'filters' => $filters,
-            'categories' => Category::withCount('products')->orderBy('sort_order')->get(['id', 'name', 'slug']),
-            'featured' => Product::where('is_featured', true)->ordered()->limit(4)
+            'categories' => Category::withCount(['products' => fn ($query) => $query->active()])->ordered()->get(['id', 'name', 'slug']),
+            'featured' => Product::active()->where('is_featured', true)->ordered()->limit(4)
                 ->get(['id', 'name', 'slug', 'price', 'compare_at_price', 'image', 'card_color']),
             'priceBounds' => [
-                'min' => (float) floor((float) Product::min('price')),
-                'max' => (float) ceil((float) Product::max('price')),
+                'min' => (float) floor((float) Product::active()->min('price')),
+                'max' => (float) ceil((float) Product::active()->max('price')),
             ],
             'sorts' => Product::SORTS,
         ]);
@@ -43,9 +43,11 @@ class ShopController extends Controller
 
     public function show(Product $product): Response
     {
+        abort_unless($product->is_active, 404);
+
         $product->load(['category:id,name,slug', 'images:id,product_id,path']);
 
-        $related = Product::whereKeyNot($product->id)
+        $related = Product::active()->whereKeyNot($product->id)
             ->orderByRaw('category_id = ? desc', [$product->category_id])
             ->ordered()
             ->limit(8)
