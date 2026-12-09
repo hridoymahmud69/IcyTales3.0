@@ -13,7 +13,7 @@ class HomeController extends Controller
 {
     public function __invoke(): Response
     {
-        $products = Product::ordered()->get([
+        $products = Product::active()->ordered()->get([
             'id', 'name', 'slug', 'short_description', 'price', 'image',
             'card_color', 'rating', 'is_featured', 'is_best_seller',
         ]);
@@ -25,7 +25,7 @@ class HomeController extends Controller
         return Inertia::render('Frontend/HomePage', [
             'favorites' => $favorites->concat($others)->values(),
             'bestSellers' => $bestSellers->concat($rest)->values(),
-            'categories' => Category::orderBy('sort_order')->get(['id', 'name', 'slug', 'image']),
+            'categories' => Category::ordered()->get(['id', 'name', 'slug', 'image']),
             'promo' => Coupon::promotion()?->toPromo(),
         ]);
     }

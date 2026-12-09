@@ -13,7 +13,7 @@ class SpecialOffersController extends Controller
     public function __invoke(): Response
     {
         return Inertia::render('Frontend/SpecialOffersPage', [
-            'offers' => Product::onOffer()->orderByDesc('discount_percent')->ordered()->get([
+            'offers' => Product::active()->onOffer()->orderByDesc('discount_percent')->ordered()->get([
                 'id', 'name', 'slug', 'short_description', 'price', 'compare_at_price',
                 'discount_percent', 'image', 'card_color', 'rating',
             ]),

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Frontend;
 use App\Models\Product;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class AddToCartRequest extends FormRequest
@@ -22,7 +23,7 @@ class AddToCartRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('is_active', true)],
             'quantity' => ['sometimes', 'integer', 'min:1', 'max:'.config('shop.max_quantity')],
             'color' => ['nullable', 'string', 'max:50'],
             'size' => ['nullable', 'string', 'max:10'],
@@ -52,6 +53,6 @@ class AddToCartRequest extends FormRequest
 
     public function product(): ?Product
     {
-        return $this->product ??= Product::find($this->input('product_id'));
+        return $this->product ??= Product::active()->find($this->input('product_id'));
     }
 }

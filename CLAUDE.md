@@ -74,8 +74,9 @@ app/Services/SiteContentService.php   # editable content: config/site_content.ph
 app/Services/ImageUploadService.php   # uploads → public disk, stores "/storage/<folder>/<file>"
 app/Models/Concerns/HasSortOrder.php  # sort_order: append on create, moveUp()/moveDown(), ordered()
 database/seeders/ShopPermissionSeeder.php  # admin permissions (idempotent)
-resources/js/Components/Admin/       # AdminPage, ImageInput, MoneyInput, RepeaterField, SortButtons, StatusBadge, EmptyRow
-resources/js/Pages/SuperAdmin/<Resource>/  # Index.vue + Form.vue per resource
+resources/js/Components/Admin/       # AdminPage, ImageInput, MoneyInput, TagInput, RepeaterField, SortButtons, SortableHead, RowActions, DeleteButton, DetailItem, StatusBadge, EmptyRow
+resources/js/Pages/SuperAdmin/<Resource>/  # Index, Create, Edit, Show (.vue) per resource — never a Form.vue page
+resources/js/Components/Admin/Catalogue/  # <Resource>Editor.vue: form fields shared by Create + Edit
 ```
 
 Storefront:
@@ -230,17 +231,20 @@ Reusable storefront building blocks that already exist — **use them before wri
 | Phase | Scope | Branch | Status |
 |---|---|---|---|
 | A | Admin foundation: toasts, grouped nav, shared admin components, permissions, uploads, ordering, site-content service | `feature/dynamic-content-management` (merged, PR #5); gaps closed on `feat/admin-foundation` | ✅ Done |
-| B | Catalogue: products, categories, coupons | `feat/admin-catalogue` | ⏳ Next |
-| C | Sales & customers: orders, messages, subscribers, dashboard | `feat/admin-sales` | |
+| B | Catalogue: products, categories, coupons | `feat/admin-catalogue` | ✅ Done (awaiting review/commit) |
+| C | Sales & customers: orders, messages, subscribers, dashboard | `feat/admin-sales` | ⏳ Next |
 | D | Site settings: general, contact, socials, SEO, store | `feat/admin-settings` | |
 | E | Content: testimonials, team, FAQs, page sections | `feat/admin-content` | |
 | F | Product reviews, wishlist, header search, dead links | `feat/storefront-engagement` | |
 | G | QA, docs, handover | `feat/admin-qa` | |
 
 Admin conventions:
-- Nav items live in `groups` in `AuthenticatedLayout.vue`; an item shows only when its route exists **and** the admin has its permission.
+- Nav items live in `groups` in `AuthenticatedLayout.vue`; an item shows only when its route exists **and** the admin has its permission. Related screens go under one collapsible parent with `children` (e.g. Catalogue → **Products** → All Products / Categories / Coupons / Reviews); children are filtered the same way, and the parent hides when none is visible.
 - Permissions are checked on the **`admin` guard** (`checkPermissionTo($perm, 'admin')` in `AdminPolicy`); `hasPermissionTo()` without a guard throws outside admin requests.
 - Tests log in with `actingAsAdmin([...permissions])` (tests/Pest.php).
+- Full `Route::resource(...)` (show included). Store/update redirect to the Show page (category/coupon create → Index). Form and Show pages use `<AdminPage width="form">` (centred `max-w-4xl` card).
+- Index screens: `ListsResources` trait (whitelisted `sort_by`, per page 10/20/30) + `useSearchAndSort(url, extraFilters)`; file uploads on edit post with `_method: 'put'` and `forceFormData`.
+- Products have `is_active`: every storefront product query uses `Product::active()` (cart add/lines included).
 - Each resource's policy (`extends AdminPolicy`, sets `$permission`) is added in the phase that builds its admin screen.
 - Uploads need the `public/storage` link (`php artisan storage:link`).
 - Editable content: add fields to `config/site_content.php` with defaults equal to the current copy; never store HTML from admins.

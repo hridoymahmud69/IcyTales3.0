@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSortOrder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
+    use HasSortOrder;
+
     protected $guarded = ['id'];
 
     /**
@@ -31,6 +34,7 @@ class Product extends Model
             'rating' => 'decimal:1',
             'is_featured' => 'boolean',
             'is_best_seller' => 'boolean',
+            'is_active' => 'boolean',
             'colors' => 'array',
             'sizes' => 'array',
         ];
@@ -46,9 +50,24 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
     }
 
-    public function scopeOrdered(Builder $query): Builder
+    /**
+     * Products shoppers may see and buy (the admin can switch a product off).
+     */
+    public function scopeActive(Builder $query): Builder
     {
-        return $query->orderBy('sort_order')->orderBy('id');
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Whole-number saving of a compare-at price over the price, e.g. 20 for $8 vs $10.
+     */
+    public static function discountFor(float $price, ?float $compareAt): ?int
+    {
+        if ($compareAt === null || $compareAt <= $price || $compareAt <= 0) {
+            return null;
+        }
+
+        return (int) round((1 - $price / $compareAt) * 100);
     }
 
     /**
