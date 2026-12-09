@@ -77,3 +77,24 @@ function loginAsUser(?User $user = null): User
 
     return $user;
 }
+
+/**
+ * Log in through the admin guard as a "super admin" holding only $permissions
+ * (created on the `admin` guard, like ShopPermissionSeeder does).
+ *
+ * @param  list<string>  $permissions
+ */
+function actingAsAdmin(array $permissions = [], ?User $user = null): User
+{
+    $user = $user ?? User::factory()->create();
+
+    $role = Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'admin']);
+    $role->syncPermissions(collect($permissions)->map(
+        fn (string $name) => Permission::firstOrCreate(['name' => $name, 'guard_name' => 'admin']),
+    ));
+    $user->assignRole($role);
+
+    test()->actingAs($user, 'admin');
+
+    return $user;
+}

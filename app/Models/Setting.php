@@ -2,13 +2,28 @@
 
 namespace App\Models;
 
+use App\Services\SiteContentService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class Setting extends Model
 {
     protected $guarded = ['id'];
+
+    protected static function booted(): void
+    {
+        // Site content is cached per group (SiteContentService); drop it on any change.
+        $forget = function (self $setting) {
+            if ($setting->type === SiteContentService::TYPE) {
+                Cache::forget(SiteContentService::cacheKey($setting->group));
+            }
+        };
+
+        static::saved($forget);
+        static::deleted($forget);
+    }
 
     public static function getSettingsByGroup($type, $group)
     {

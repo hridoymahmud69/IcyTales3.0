@@ -2,15 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\User;
-
-class SettingPolicy
+class SettingPolicy extends AdminPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
-    {
-        return $user->hasPermissionTo('manage setting');
-    }
+    protected string $permission = 'manage setting';
 }
