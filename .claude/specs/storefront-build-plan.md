@@ -141,3 +141,9 @@ only, orders are stored in MySQL, no coupons/gallery tables.
 - [x] Special Offers slider (user decision): all 8 products discounted so desktop has 2 real
   pages. The design's 4 offers keep their values and stay on page 1; the other 4 use
   10–15% with mathematically correct "was" prices.
+- [x] Coming Soon (`/coming-soon`): built from the user's PNG export of `1:3997`; logo, 90px
+  Berkshire title, newsletter pill form (inline status message), five social circles
+  (Pinterest uses lucide `Pin`, the nearest icon). Same full-screen wash as the 404.
+- [x] Fixed: every newsletter signup returned 500 on the dev DB because the `jobs` table
+  did not exist (no queue migration in the starter); added `jobs` + `failed_jobs` migrations.
+- [ ] Asset swaps (gallery, large product shot, Thank You smiley): need PNG exports.

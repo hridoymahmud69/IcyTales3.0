@@ -2,9 +2,11 @@
 
 use App\Models\ContactMessage;
 use App\Models\Coupon;
+use App\Models\NewsletterSubscriber;
 use App\Models\Product;
 use Database\Seeders\CouponSeeder;
 use Database\Seeders\ShopSeeder;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('renders the content page', function (string $route, string $component) {
@@ -19,6 +21,7 @@ it('renders the content page', function (string $route, string $component) {
     'privacy' => ['privacy', 'Frontend/PrivacyPage'],
     'terms' => ['terms', 'Frontend/TermsPage'],
     'contact' => ['contact', 'Frontend/ContactPage'],
+    'coming soon' => ['coming-soon', 'Frontend/ComingSoonPage'],
 ]);
 
 it('lists only discounted products on the special offers page', function () {
@@ -128,4 +131,15 @@ it('validates the contact form', function () {
     ])->assertSessionHasErrors(['first_name', 'last_name', 'email', 'phone', 'message']);
 
     expect(ContactMessage::count())->toBe(0);
+});
+
+it('subscribes from the coming soon page and returns to it', function () {
+    Notification::fake();
+
+    $this->from(route('coming-soon'))
+        ->post(route('newsletter.subscribe'), ['email' => 'soon@example.com', 'agree' => true])
+        ->assertRedirect(route('coming-soon'))
+        ->assertSessionHas('success');
+
+    expect(NewsletterSubscriber::where('email', 'soon@example.com')->exists())->toBeTrue();
 });

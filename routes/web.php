@@ -43,6 +43,7 @@ Route::controller(PageController::class)->group(function () {
     Route::get('/faq', 'faq')->name('faq');
     Route::get('/privacy-policy', 'privacy')->name('privacy');
     Route::get('/terms-and-conditions', 'terms')->name('terms');
+    Route::get('/coming-soon', 'comingSoon')->name('coming-soon');
 });
 
 Route::get('/special-offers', SpecialOffersController::class)->name('special-offers');
