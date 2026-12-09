@@ -27,14 +27,14 @@ class CouponController extends Controller
         $query = Coupon::query()
             ->select('coupons.*')
             // Orders keep the code as a snapshot, so usage survives edits to the coupon.
-            ->addSelect(['uses' => Order::selectRaw('count(*)')->whereColumn('orders.coupon_code', 'coupons.code')])
+            ->addSelect(['uses' => Order::selectRaw('count(*)')->whereColumn('orders.coupon_code', 'coupons.code')->countsTowardsRevenue()])
             ->when($filters['search'], fn (Builder $q, string $term) => $q->where('code', 'like', '%'.strtoupper($term).'%'));
 
         $coupons = $this->applySort($query, $filters, fn (Builder $q) => $q->latest('id'))
             ->paginate($filters['per_page'])
             ->withQueryString()
             ->through(fn (Coupon $coupon) => [
-                ...$coupon->only(['id', 'code', 'type', 'value', 'min_subtotal', 'is_active', 'uses']),
+                ...$coupon->only(['id', 'code', 'type', 'value', 'min_subtotal', 'max_uses', 'once_per_customer', 'is_active', 'uses']),
                 'label' => $coupon->label(),
                 'status' => $this->status($coupon),
                 'starts_at' => $coupon->starts_at?->format('M j, Y H:i'),
@@ -71,13 +71,13 @@ class CouponController extends Controller
 
         return Inertia::render('SuperAdmin/Coupon/Show', [
             'coupon' => [
-                ...$coupon->only(['id', 'code', 'type', 'value', 'min_subtotal', 'is_active']),
+                ...$coupon->only(['id', 'code', 'type', 'value', 'min_subtotal', 'max_uses', 'once_per_customer', 'is_active']),
                 'label' => $coupon->label(),
                 'status' => $this->status($coupon),
                 'starts_at' => $coupon->starts_at?->format('M j, Y H:i'),
                 'expires_at' => $coupon->expires_at?->format('M j, Y H:i'),
                 'created_at' => $coupon->created_at?->format('M j, Y H:i'),
-                'uses' => (clone $orders)->count(),
+                'uses' => $coupon->usesCount(),
                 'total_discount' => (float) (clone $orders)->sum('discount'),
             ],
             'recentOrders' => $orders->latest('id')->limit(10)
@@ -96,7 +96,7 @@ class CouponController extends Controller
 
         return Inertia::render('SuperAdmin/Coupon/Edit', [
             'coupon' => [
-                ...$coupon->only(['id', 'code', 'type', 'value', 'min_subtotal', 'is_active']),
+                ...$coupon->only(['id', 'code', 'type', 'value', 'min_subtotal', 'max_uses', 'once_per_customer', 'is_active']),
                 // Shaped for <input type="datetime-local">.
                 'starts_at' => $coupon->starts_at?->format('Y-m-d\TH:i'),
                 'expires_at' => $coupon->expires_at?->format('Y-m-d\TH:i'),
@@ -125,7 +125,7 @@ class CouponController extends Controller
     }
 
     /**
-     * active | scheduled | expired | inactive
+     * active | scheduled | expired | used_up | inactive
      */
     private function status(Coupon $coupon): string
     {
@@ -133,6 +133,7 @@ class CouponController extends Controller
             ! $coupon->is_active => 'inactive',
             $coupon->starts_at?->isFuture() ?? false => 'scheduled',
             $coupon->expires_at?->isPast() ?? false => 'expired',
+            $coupon->isUsedUp(isset($coupon->uses) ? (int) $coupon->uses : null) => 'used_up',
             default => 'active',
         };
     }

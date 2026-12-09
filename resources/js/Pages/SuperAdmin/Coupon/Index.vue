@@ -39,10 +39,11 @@ const tones = {
     active: 'green',
     scheduled: 'blue',
     expired: 'amber',
+    used_up: 'amber',
     inactive: 'gray',
 };
 const statusLabel = (status) =>
-    status.charAt(0).toUpperCase() + status.slice(1);
+    (status.charAt(0).toUpperCase() + status.slice(1)).replace('_', ' ');
 </script>
 
 <template>
@@ -131,7 +132,12 @@ const statusLabel = (status) =>
                                 statusLabel(coupon.status)
                             }}</StatusBadge>
                         </TableCell>
-                        <TableCell>{{ coupon.uses }}</TableCell>
+                        <TableCell
+                            >{{ coupon.uses
+                            }}<template v-if="coupon.max_uses">
+                                / {{ coupon.max_uses }}</template
+                            ></TableCell
+                        >
                         <TableCell>
                             <RowActions
                                 :view-url="

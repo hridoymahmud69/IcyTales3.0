@@ -102,7 +102,32 @@ it('validates coupon fields', function (array $overrides, string $field) {
     'percent over 100' => [['value' => 150], 'value'],
     'zero value' => [['value' => 0], 'value'],
     'end before start' => [['starts_at' => '2026-12-10T00:00', 'expires_at' => '2026-12-01T00:00'], 'expires_at'],
+    'zero uses allowed' => [['max_uses' => 0], 'max_uses'],
+    'fractional uses' => [['max_uses' => 1.5], 'max_uses'],
 ]);
+
+it('saves usage limits and marks a used-up coupon', function () {
+    actingAsAdmin(['manage catalogue']);
+
+    $this->post(route('super_admin.coupons.store'), couponPayload(['max_uses' => 2, 'once_per_customer' => true]))
+        ->assertSessionHasNoErrors();
+    $coupon = Coupon::where('code', 'SUMMER10')->first();
+    expect($coupon)->max_uses->toBe(2)->once_per_customer->toBeTrue();
+
+    makeOrder(['coupon_code' => 'SUMMER10']);
+    makeOrder(['coupon_code' => 'SUMMER10', 'status' => 'cancelled']);
+
+    $this->get(route('super_admin.coupons.show', $coupon))
+        ->assertInertia(fn (Assert $page) => $page->where('coupon.uses', 1)->where('coupon.status', 'active'));
+
+    makeOrder(['coupon_code' => 'SUMMER10']);
+
+    $this->get(route('super_admin.coupons.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('coupons.data.0.uses', 2)
+            ->where('coupons.data.0.max_uses', 2)
+            ->where('coupons.data.0.status', 'used_up'));
+});
 
 it('allows large fixed amounts but keeps its own code on update', function () {
     actingAsAdmin(['manage catalogue']);

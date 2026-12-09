@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ContactMessage;
 use App\Services\CartService;
 use App\Services\SiteContentService;
 use Illuminate\Http\Request;
@@ -61,6 +62,10 @@ class HandleInertiaRequests extends Middleware
             'cart_count' => fn () => app(CartService::class)->count(),
             // Admin-editable global content (config/site_content.php groups marked 'shared').
             'site' => fn () => app(SiteContentService::class)->shared(),
+            // Sidebar badge counts, only for admins who may open those screens.
+            'admin_counts' => fn () => $isAdminRequest && $adminUser?->checkPermissionTo('manage customers', 'admin')
+                ? ['unread_messages' => ContactMessage::unread()->count()]
+                : null,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

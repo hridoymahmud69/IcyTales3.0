@@ -11,11 +11,14 @@
 |
 */
 
+use App\Models\Order;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
-pest()->extend(Tests\TestCase::class)
+pest()->extend(TestCase::class)
     ->beforeEach(function () {
 
         // Setup Roles and Permissions
@@ -37,11 +40,11 @@ pest()->extend(Tests\TestCase::class)
         $adminPermissions[] = Permission::create([
             'name' => 'manage setting',
         ]);
-        
+
         $superAdmin->syncPermissions($adminPermissions);
 
     })
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature', 'Unit/Database');
 
 /*
@@ -97,4 +100,46 @@ function actingAsAdmin(array $permissions = [], ?User $user = null): User
     test()->actingAs($user, 'admin');
 
     return $user;
+}
+
+/**
+ * A storefront order (as checkout would store it) with optional line items.
+ *
+ * @param  array<string, mixed>  $attributes
+ * @param  list<array<string, mixed>>  $items
+ */
+function makeOrder(array $attributes = [], array $items = []): Order
+{
+    static $n = 0;
+    $n++;
+
+    $order = Order::create([
+        'number' => 'IT-TEST-'.str_pad((string) $n, 4, '0', STR_PAD_LEFT),
+        'status' => 'pending',
+        'first_name' => 'Ada',
+        'last_name' => 'Lovelace',
+        'email' => 'ada@example.test',
+        'phone' => '0400 000 000',
+        'address' => '1 Cone St',
+        'city' => 'Melbourne',
+        'postcode' => '3000',
+        'country' => 'Australia',
+        'subtotal' => 20,
+        'discount' => 0,
+        'shipping' => 0,
+        'total' => 20,
+        ...$attributes,
+    ]);
+
+    foreach ($items as $item) {
+        $order->items()->create([
+            'product_name' => 'Vanilla Cone',
+            'unit_price' => 5,
+            'quantity' => 1,
+            'line_total' => 5,
+            ...$item,
+        ]);
+    }
+
+    return $order;
 }

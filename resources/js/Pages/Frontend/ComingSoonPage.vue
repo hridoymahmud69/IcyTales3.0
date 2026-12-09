@@ -1,4 +1,5 @@
 <script setup>
+import HoneypotField from '@/Components/Frontend/HoneypotField.vue';
 import IcyLogo from '@/Components/Frontend/IcyLogo.vue';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
@@ -14,7 +15,7 @@ const { href } = useSiteLinks();
 const page = usePage();
 
 // Submitting this "notify me" form is the consent the main form asks for with its checkbox.
-const form = useForm({ email: '', agree: true });
+const form = useForm({ email: '', agree: true, website: '' }); // website: honeypot
 
 const submit = () =>
     form.post(href('newsletter.subscribe'), {
@@ -53,7 +54,12 @@ const socials = [
                 Be the first to know when our new site is live.
             </p>
 
-            <form class="mt-4 w-full" novalidate @submit.prevent="submit">
+            <form
+                class="relative mt-4 w-full"
+                novalidate
+                @submit.prevent="submit"
+            >
+                <HoneypotField v-model="form.website" />
                 <div
                     class="shadow-icy-soft focus-within:ring-icy-pink/40 flex h-[50px] w-full overflow-hidden rounded-full bg-white focus-within:ring-2"
                 >

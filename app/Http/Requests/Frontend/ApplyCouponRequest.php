@@ -37,7 +37,7 @@ class ApplyCouponRequest extends FormRequest
 
                 $coupon = $this->coupon();
                 if (! $coupon) {
-                    $validator->errors()->add('code', 'This coupon code is invalid or has expired.');
+                    $validator->errors()->add('code', 'This coupon code is invalid, has expired or has been used up.');
 
                     return;
                 }

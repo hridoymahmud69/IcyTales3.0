@@ -26,10 +26,11 @@ const tones = {
     active: 'green',
     scheduled: 'blue',
     expired: 'amber',
+    used_up: 'amber',
     inactive: 'gray',
 };
 const statusLabel = (status) =>
-    status.charAt(0).toUpperCase() + status.slice(1);
+    (status.charAt(0).toUpperCase() + status.slice(1)).replace('_', ' ');
 </script>
 
 <template>
@@ -65,7 +66,15 @@ const statusLabel = (status) =>
                     coupon.expires_at ?? 'Never'
                 }}</DetailItem>
                 <DetailItem label="Created">{{ coupon.created_at }}</DetailItem>
-                <DetailItem label="Times used">{{ coupon.uses }}</DetailItem>
+                <DetailItem label="Times used">
+                    {{ coupon.uses }}
+                    <template v-if="coupon.max_uses">
+                        of {{ coupon.max_uses }}</template
+                    >
+                </DetailItem>
+                <DetailItem label="Per customer">{{
+                    coupon.once_per_customer ? 'Once per email' : 'No limit'
+                }}</DetailItem>
                 <DetailItem label="Total discount given">{{
                     money(coupon.total_discount)
                 }}</DetailItem>

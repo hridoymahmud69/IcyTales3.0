@@ -1,4 +1,5 @@
 <script setup>
+import HoneypotField from '@/Components/Frontend/HoneypotField.vue';
 import PillButton from '@/Components/Frontend/PillButton.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
@@ -8,7 +9,7 @@ import { CheckboxIndicator, CheckboxRoot } from 'radix-vue';
 
 const { href } = useSiteLinks();
 
-const form = useForm({ email: '', agree: false });
+const form = useForm({ email: '', agree: false, website: '' }); // website: honeypot
 
 const submit = () =>
     form.post(href('newsletter.subscribe'), {
@@ -49,10 +50,11 @@ const submit = () =>
             </SectionHeading>
 
             <form
-                class="mt-10 xl:mt-[55px]"
+                class="relative mt-10 xl:mt-[55px]"
                 novalidate
                 @submit.prevent="submit"
             >
+                <HoneypotField v-model="form.website" />
                 <div
                     class="mx-auto flex max-w-[730px] flex-col gap-2.5 sm:flex-row"
                 >
