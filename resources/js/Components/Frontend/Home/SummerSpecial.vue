@@ -1,8 +1,27 @@
 <script setup>
 import PillButton from '@/Components/Frontend/PillButton.vue';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
+import { computed } from 'vue';
+
+/**
+ * Promotion banner. Everything it advertises comes from the promoted coupon
+ * (config shop.promo_coupon); pages hide the banner when there is no promo.
+ */
+const props = defineProps({
+    // { code, badge: "15%" | "$5", min_subtotal, ends_at }
+    promo: { type: Object, required: true },
+    // Where "Get This Deal" leads (the Special Offers page itself links on to the shop).
+    ctaRoute: { type: String, default: 'special-offers' },
+});
 
 const { href } = useSiteLinks();
+
+// "Use code: SUMMER50 at checkout[ on orders over $30.00]. [Ends August 31, 2027.]"
+const codeLine = computed(() => {
+    const { code, min_subtotal: min, ends_at: ends } = props.promo;
+    const minimum = min ? ` on orders over $${Number(min).toFixed(2)}` : '';
+    return `Use code: ${code} at checkout${minimum}.${ends ? ` Ends ${ends}.` : ''}`;
+});
 </script>
 
 <template>
@@ -51,17 +70,17 @@ const { href } = useSiteLinks();
                 <p
                     class="mt-6 text-[22px] leading-[30px] text-white md:text-[30px] xl:mt-10"
                 >
-                    Buy One Sundae, Get One 50% Off!
+                    Get {{ promo.badge }} Off Your Whole Summer Order!
                 </p>
                 <div class="mt-9 flex flex-wrap items-center gap-x-3.5 gap-y-4">
                     <PillButton
-                        :href="href('special-offers')"
+                        :href="href(ctaRoute)"
                         class="shadow-[0_3px_22px_3px_rgba(248,61,142,0.13)]"
                     >
                         Get This Deal
                     </PillButton>
-                    <p class="text-[16px] leading-4 text-white">
-                        Use code: SUMMER50 at checkout.
+                    <p class="text-[16px] leading-6 text-white">
+                        {{ codeLine }}
                     </p>
                 </div>
             </div>
@@ -91,7 +110,7 @@ const { href } = useSiteLinks();
                 >
                     <span
                         class="font-oswald text-[34px] leading-[34px] font-semibold lg:text-[44px] lg:leading-[44px]"
-                        >50%</span
+                        >{{ promo.badge }}</span
                     >
                     <span
                         class="font-oswald text-[20px] leading-[20px] font-medium lg:text-[26px] lg:leading-[26px]"

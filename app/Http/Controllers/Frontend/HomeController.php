@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\Product;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,6 +26,7 @@ class HomeController extends Controller
             'favorites' => $favorites->concat($others)->values(),
             'bestSellers' => $bestSellers->concat($rest)->values(),
             'categories' => Category::orderBy('sort_order')->get(['id', 'name', 'slug', 'image']),
+            'promo' => Coupon::promotion()?->toPromo(),
         ]);
     }
 }

@@ -24,7 +24,7 @@ const productUrl = computed(() =>
 
 <template>
     <article
-        class="flex h-full flex-col rounded-[20px] bg-white p-[11px]"
+        class="relative flex h-full flex-col rounded-[20px] bg-white p-[11px]"
         :class="
             variant === 'raised'
                 ? 'shadow-[inset_0_2px_73px_2px_rgba(0,0,0,0.05)]'

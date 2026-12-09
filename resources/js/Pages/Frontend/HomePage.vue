@@ -18,6 +18,8 @@ defineProps({
     favorites: { type: Array, required: true },
     bestSellers: { type: Array, required: true },
     categories: { type: Array, required: true },
+    // Promoted coupon for the Summer Special banner; null hides the banner.
+    promo: { type: Object, default: null },
 });
 
 const { addToCart } = useCart();
@@ -29,7 +31,7 @@ const { addToCart } = useCart();
     <ReliveSection />
     <ClassicFavorites :products="favorites" @add-to-cart="addToCart" />
     <CategoriesSection :categories="categories" />
-    <SummerSpecial />
+    <SummerSpecial v-if="promo" :promo="promo" />
     <BestSellers :products="bestSellers" @add-to-cart="addToCart" />
     <TestimonialsSection />
     <NewsletterSection />

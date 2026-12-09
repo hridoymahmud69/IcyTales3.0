@@ -12,6 +12,8 @@ defineOptions({ layout: FrontendLayout });
 
 defineProps({
     offers: { type: Array, required: true },
+    // Promoted coupon for the Summer Special banner; null hides the banner.
+    promo: { type: Object, default: null },
 });
 
 const { addToCart } = useCart();
@@ -24,7 +26,7 @@ const { addToCart } = useCart();
         :crumbs="[{ label: 'Home', route: 'home' }, { label: 'Pages' }]"
     />
     <DiscountSection :products="offers" @add-to-cart="addToCart" />
-    <SummerSpecial />
+    <SummerSpecial v-if="promo" :promo="promo" cta-route="shop.index" />
     <CommitmentsSection />
     <NewsletterSection />
 </template>

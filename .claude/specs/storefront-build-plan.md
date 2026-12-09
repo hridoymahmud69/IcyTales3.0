@@ -34,7 +34,7 @@ Tailwind v4, shadcn-vue, lucide, MySQL, Vite), without touching the admin panel.
 | 2 | Homepage (home 1) | `feat/storefront-homepage` | ✅ Merged (PR #1) |
 | 3 | `PageBanner` + About, Team, Reviews, Special Offers, FAQ, Privacy, Terms, Contact | `feat/storefront-content-pages` | ✅ Merged (PR #2) |
 | 4 | Shop (Layout 1), Single Product 1, Cart (session), Checkout (orders) → Thank You | `feat/storefront-shop` | ✅ Built — awaiting review/commit |
-| 5 | 404 (via exception rendering), Coming Soon, final responsive/QA pass | TBD | Planned |
+| 5 | 404 (via exception rendering), Coming Soon, final responsive/QA pass | `feat/storefront-final-pages` | 🚧 In progress |
 
 ## Phase 4 — Shop & ordering flow
 
@@ -120,3 +120,30 @@ only, orders are stored in MySQL, no coupons/gallery tables.
 - 404 page (`1:3988`) rendered through Laravel exception handling for storefront routes.
 - Coming Soon (`1:3997`).
 - Final responsive and accessibility pass across all storefront pages.
+
+### Phase 5 status
+
+- [x] 404: built from the Figma design context (full-screen, no header/footer). Unknown URLs
+  and missing products render it with status 404; `/admin/*`, JSON and API keep their defaults.
+- [x] Newsletter unsubscribe: signed link in the welcome email (+ `List-Unsubscribe` header),
+  confirmation page, POST removes the subscriber.
+- [x] QA sweep (14 pages × 1920/1024/600): fixed Special Offers overflow (sr-only price labels
+  escaping the carousel) and the breadcrumb pill being too wide on small screens.
+- [ ] Coming Soon (`1:3997`): Figma rate limit hit before its design could be read. Default
+  agreed: countdown to a launch date in config + newsletter signup.
+- [ ] Swap in missing assets (product gallery / large product shots, Thank You smiley) once
+  Figma allows.
+- [x] `SUMMER50` (user decision): plain 15% coupon (`CouponSeeder`); Summer Special banner
+  reworded to "Get 15% Off Your Whole Summer Order!" and the badge to "15% OFF".
+- [x] Discount copy is data-driven: the banner reads code/amount/minimum/end date from the
+  coupon named in `config('shop.promo_coupon')` and is hidden while it is not redeemable;
+  the Special Offers heading shows the highest `discount_percent` on offer ("Up to 28%").
+- [x] Special Offers slider (user decision): all 8 products discounted so desktop has 2 real
+  pages. The design's 4 offers keep their values and stay on page 1; the other 4 use
+  10–15% with mathematically correct "was" prices.
+- [x] Coming Soon (`/coming-soon`): built from the user's PNG export of `1:3997`; logo, 90px
+  Berkshire title, newsletter pill form (inline status message), five social circles
+  (Pinterest uses lucide `Pin`, the nearest icon). Same full-screen wash as the 404.
+- [x] Fixed: every newsletter signup returned 500 on the dev DB because the `jobs` table
+  did not exist (no queue migration in the starter); added `jobs` + `failed_jobs` migrations.
+- [ ] Asset swaps (gallery, large product shot, Thank You smiley): need PNG exports.

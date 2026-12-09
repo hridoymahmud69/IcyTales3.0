@@ -7,6 +7,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -85,6 +86,15 @@ return Application::configure(basePath: dirname(__DIR__))
                     'message' => 'The resource cannot be found.',
                 ]);
             }
+
+            // Storefront 404 page. Admin, JSON and non-GET requests keep Laravel's default.
+            if ($request->is('admin', 'admin/*') || $request->expectsJson() || ! $request->isMethod('GET')) {
+                return null;
+            }
+
+            return Inertia::render('Frontend/NotFoundPage')
+                ->toResponse($request)
+                ->setStatusCode(404);
         });
 
         $exceptions->render(function (AuthenticationException $e, Request $request) {

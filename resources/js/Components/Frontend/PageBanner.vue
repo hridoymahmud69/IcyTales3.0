@@ -27,9 +27,11 @@ const { href } = useSiteLinks();
         </h1>
         <nav
             aria-label="Breadcrumb"
-            class="shadow-icy-soft mt-6 inline-flex h-[52px] items-center rounded-[35px] bg-white px-[35px] xl:mt-[35px]"
+            class="shadow-icy-soft mt-6 inline-flex h-[52px] max-w-full items-center rounded-[35px] bg-white px-6 sm:px-[35px] xl:mt-[35px]"
         >
-            <ol class="flex items-center gap-4 text-[18px] leading-[18px]">
+            <ol
+                class="flex items-center gap-2.5 text-[15px] leading-[18px] whitespace-nowrap sm:gap-4 sm:text-[18px]"
+            >
                 <template v-for="crumb in crumbs" :key="crumb.label">
                     <li>
                         <Link

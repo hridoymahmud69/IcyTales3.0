@@ -39,6 +39,7 @@ it('subscribes an email to the newsletter and emails the welcome coupon', functi
         NewsletterWelcome::class,
         fn (NewsletterWelcome $notification, array $channels, object $notifiable) => $notifiable->routes['mail'] === 'fan@example.com'
             && $notification->couponCode === 'WELCOME10'
+            && $notification->unsubscribeUrl === NewsletterSubscriber::sole()->unsubscribeUrl()
     );
 });
 
@@ -71,12 +72,14 @@ it('seeds a working welcome coupon', function () {
         ->discountFor(50)->toBe(5.0);
 });
 
-it('renders the welcome email with the coupon code', function () {
-    $mail = (new NewsletterWelcome('WELCOME10'))->toMail(new AnonymousNotifiable);
+it('renders the welcome email with the coupon code and an unsubscribe link', function () {
+    $mail = (new NewsletterWelcome('WELCOME10', 'https://example.test/unsubscribe'))
+        ->toMail(new AnonymousNotifiable);
 
     expect($mail->subject)->toContain('10% off')
         ->and(implode(' ', $mail->introLines))->toContain('WELCOME10')
-        ->and($mail->actionUrl)->toBe(route('shop.index'));
+        ->and($mail->actionUrl)->toBe(route('shop.index'))
+        ->and($mail->salutation)->toContain('https://example.test/unsubscribe');
 });
 
 it('requires a valid email and privacy consent to subscribe', function () {

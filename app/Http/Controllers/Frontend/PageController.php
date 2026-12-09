@@ -40,4 +40,9 @@ class PageController extends Controller
     {
         return Inertia::render('Frontend/TermsPage');
     }
+
+    public function comingSoon(): Response
+    {
+        return Inertia::render('Frontend/ComingSoonPage');
+    }
 }

@@ -60,6 +60,11 @@ class ShopSeeder extends Seeder
             'Chocolate Chip Cookie Cone' => [13.99, 22],
             'Rocky Road Sundae' => [14.99, 20],
             'Peach Melba Sundae' => [15.99, 16],
+            // Second slider page (not in the design): "was" price = price / (1 - discount).
+            'Classic Vanilla Ice Cream' => [5.87, 15],
+            'Chocolate Brownie Sundae' => [6.24, 12],
+            'Strawberry Shortcake' => [5.88, 10],
+            'Mint Chocolate Chip Cone' => [4.43, 10],
         ];
 
         // Shared long-form copy for the product page "Description" tab.
