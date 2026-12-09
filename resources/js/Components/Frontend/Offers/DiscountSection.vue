@@ -3,11 +3,18 @@ import ProductCard from '@/Components/Frontend/ProductCard.vue';
 import ProductCarousel from '@/Components/Frontend/ProductCarousel.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
 
-defineProps({
+import { computed } from 'vue';
+
+const props = defineProps({
     products: { type: Array, required: true },
 });
 
 const emit = defineEmits(['add-to-cart']);
+
+// The headline always quotes the biggest discount actually on offer.
+const maxDiscount = computed(() =>
+    Math.max(0, ...props.products.map((p) => Number(p.discount_percent) || 0)),
+);
 </script>
 
 <template>
@@ -16,7 +23,10 @@ const emit = defineEmits(['add-to-cart']);
             <SectionHeading
                 subtitle="Discover the favorites that keep our customers coming back for more."
             >
-                Upto <em>30%</em> Discount
+                <template v-if="maxDiscount">
+                    Up to <em>{{ maxDiscount }}%</em> Discount
+                </template>
+                <template v-else>Special <em>Offers</em></template>
             </SectionHeading>
 
             <ProductCarousel

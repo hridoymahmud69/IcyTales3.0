@@ -133,5 +133,11 @@ only, orders are stored in MySQL, no coupons/gallery tables.
   agreed: countdown to a launch date in config + newsletter signup.
 - [ ] Swap in missing assets (product gallery / large product shots, Thank You smiley) once
   Figma allows.
-- Open: the Summer Special section advertises code `SUMMER50` ("Buy one sundae, get one 50%
-  off"), which does not exist; buy-one-get-one needs product-level coupon rules.
+- [x] `SUMMER50` (user decision): plain 15% coupon (`CouponSeeder`); Summer Special banner
+  reworded to "Get 15% Off Your Whole Summer Order!" and the badge to "15% OFF".
+- [x] Discount copy is data-driven: the banner reads code/amount/minimum/end date from the
+  coupon named in `config('shop.promo_coupon')` and is hidden while it is not redeemable;
+  the Special Offers heading shows the highest `discount_percent` on offer ("Up to 28%").
+- [x] Special Offers slider (user decision): all 8 products discounted so desktop has 2 real
+  pages. The design's 4 offers keep their values and stay on page 1; the other 4 use
+  10–15% with mathematically correct "was" prices.

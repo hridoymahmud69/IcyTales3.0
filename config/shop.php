@@ -17,6 +17,10 @@ return [
     // Largest quantity of one cart line.
     'max_quantity' => 99,
 
+    // Coupon advertised by the "Summer Special" banner (Home + Special Offers). The banner
+    // reads its amount from this coupon and hides itself while the coupon is not redeemable.
+    'promo_coupon' => env('SHOP_PROMO_COUPON', 'SUMMER50'),
+
     // Coupon emailed to new newsletter subscribers (seeded by CouponSeeder).
     'newsletter_coupon' => 'WELCOME10',
 

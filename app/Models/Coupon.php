@@ -60,10 +60,43 @@ class Coupon extends Model
         return round(min($discount, $subtotal), 2);
     }
 
+    /**
+     * The coupon promoted on the storefront banner, if it can be redeemed right now.
+     */
+    public static function promotion(): ?self
+    {
+        $code = config('shop.promo_coupon');
+
+        return $code ? static::findRedeemable($code) : null;
+    }
+
+    /**
+     * Short amount for badges and headlines: "15%" or "$5".
+     */
+    public function badge(): string
+    {
+        $value = rtrim(rtrim(number_format((float) $this->value, 2), '0'), '.');
+
+        return $this->type === self::TYPE_FIXED ? '$'.$value : $value.'%';
+    }
+
+    /**
+     * What the promotion banner needs, and nothing else.
+     *
+     * @return array{code: string, badge: string, min_subtotal: ?string, ends_at: ?string}
+     */
+    public function toPromo(): array
+    {
+        return [
+            'code' => $this->code,
+            'badge' => $this->badge(),
+            'min_subtotal' => $this->min_subtotal,
+            'ends_at' => $this->expires_at?->format('F j, Y'),
+        ];
+    }
+
     public function label(): string
     {
-        return $this->type === self::TYPE_FIXED
-            ? '$'.number_format((float) $this->value, 2).' off'
-            : rtrim(rtrim(number_format((float) $this->value, 2), '0'), '.').'% off';
+        return $this->badge().' off';
     }
 }
