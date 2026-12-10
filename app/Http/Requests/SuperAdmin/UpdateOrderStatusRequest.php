@@ -21,7 +21,6 @@ class UpdateOrderStatusRequest extends FormRequest
     {
         return [
             'status' => ['required', Rule::in(array_keys(Order::STATUSES))],
-            'notify_customer' => ['boolean'],
         ];
     }
 }

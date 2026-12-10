@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Order;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('sends guests to the admin login and forbids admins without the orders permission', function () {
@@ -81,13 +82,14 @@ it('shows an order with its items, totals and customer history', function () {
 });
 
 it('updates the order status', function () {
+    Notification::fake();
     actingAsAdmin(['manage orders']);
     $order = makeOrder();
 
     $this->from(route('super_admin.orders.show', $order))
         ->patch(route('super_admin.orders.status', $order), ['status' => 'processing'])
         ->assertRedirect(route('super_admin.orders.show', $order))
-        ->assertSessionHas('success', "Order {$order->number} is now processing.");
+        ->assertSessionHas('success', "Order {$order->number} is now processing. The customer has been emailed.");
 
     expect($order->fresh()->status)->toBe('processing');
 });

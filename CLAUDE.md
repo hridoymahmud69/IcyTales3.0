@@ -247,7 +247,7 @@ Admin conventions:
 - Tests log in with `actingAsAdmin([...permissions])` (tests/Pest.php).
 - Full `Route::resource(...)` (show included). Store/update redirect to the Show page (category/coupon create → Index). Form and Show pages use `<AdminPage width="form">` (centred `max-w-4xl` card).
 - Index screens: `ListsResources` trait (whitelisted `sort_by`, per page 10/20/30) + `useSearchAndSort(url, extraFilters)`; file uploads on edit post with `_method: 'put'` and `forceFormData`.
-- Records created by the storefront (orders, contact messages, subscribers) get Index + Show only; orders change status on Show (`orders.status`), with an opt-in "Email the customer" tick box (`OrderStatusChanged`, sent only when the status really changed). Opening a message marks it read (`read_at`). Subscriber CSV export streams and escapes formula characters.
+- Records created by the storefront (orders, contact messages, subscribers) get Index + Show only; orders change status on Show (`orders.status`); the customer is emailed automatically on every real change (`OrderStatusChanged`; saving the same status sends nothing). Customers get an `OrderConfirmation` email when they place an order. Opening a message marks it read (`read_at`). Subscriber CSV export streams and escapes formula characters.
 - Sidebar badges: an entry's `badge` key reads `page.props.admin_counts` (shared lazily, permission-gated).
 - Tests: `makeOrder($attributes, $items)` in tests/Pest.php.
 - Admin alerts: new orders (`NewOrderPlaced`) and contact messages (`NewContactMessage`) email every admin holding `manage orders` / `manage customers` (`App\Support\AdminRecipients::withPermission()`). All shop mail is queued: it only goes out while a queue worker runs (`composer dev`).
