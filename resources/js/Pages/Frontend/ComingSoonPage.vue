@@ -1,9 +1,9 @@
 <script setup>
 import HoneypotField from '@/Components/Frontend/HoneypotField.vue';
 import IcyLogo from '@/Components/Frontend/IcyLogo.vue';
+import { useSite } from '@/Composables/useSite';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { Facebook, Instagram, Linkedin, Pin, Twitter } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 /**
@@ -26,14 +26,8 @@ const submit = () =>
 // There is no layout (and so no toaster) here: show the server's flash message inline.
 const notice = computed(() => page.props.flash?.success ?? null);
 
-// Font Awesome glyphs in the design → closest lucide icons (no Pinterest icon in lucide).
-const socials = [
-    { label: 'Facebook', icon: Facebook },
-    { label: 'X (Twitter)', icon: Twitter },
-    { label: 'Instagram', icon: Instagram },
-    { label: 'LinkedIn', icon: Linkedin },
-    { label: 'Pinterest', icon: Pin },
-];
+// Social links from Site settings; empty ones are hidden.
+const { socials } = useSite();
 </script>
 
 <template>
@@ -100,10 +94,12 @@ const socials = [
                 </p>
             </form>
 
-            <ul class="mt-[30px] flex gap-2.5">
-                <li v-for="social in socials" :key="social.label">
+            <ul v-if="socials.length" class="mt-[30px] flex flex-wrap gap-2.5">
+                <li v-for="social in socials" :key="social.key">
                     <a
-                        href="#"
+                        :href="social.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         class="border-icy-pink text-icy-pink hover:bg-icy-pink flex size-10 items-center justify-center rounded-full border transition-colors hover:text-white"
                         :aria-label="social.label"
                     >

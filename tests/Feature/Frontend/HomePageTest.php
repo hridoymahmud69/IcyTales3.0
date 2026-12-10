@@ -27,6 +27,7 @@ it('renders the storefront home page with catalogue data', function () {
 
 it('subscribes an email to the newsletter and emails the welcome coupon', function () {
     Notification::fake();
+    $this->seed(CouponSeeder::class);
 
     $this->from(route('home'))
         ->post(route('newsletter.subscribe'), ['email' => 'fan@example.com', 'agree' => true])
@@ -73,7 +74,7 @@ it('seeds a working welcome coupon', function () {
 });
 
 it('renders the welcome email with the coupon code and an unsubscribe link', function () {
-    $mail = (new NewsletterWelcome('WELCOME10', 'https://example.test/unsubscribe'))
+    $mail = (new NewsletterWelcome('https://example.test/unsubscribe', 'WELCOME10', '10%'))
         ->toMail(new AnonymousNotifiable);
 
     expect($mail->subject)->toContain('10% off')

@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Notifications\NewOrderPlaced;
 use App\Services\CartService;
 use App\Support\AdminRecipients;
+use App\Support\Site;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -28,6 +29,8 @@ class CheckoutController extends Controller
 
         return Inertia::render('Frontend/CheckoutPage', [
             'cart' => $this->cart->summary(),
+            'defaultCountry' => Site::get('store.default_country', 'Australia'),
+            'codInstructions' => Site::get('store.cod_instructions'),
         ]);
     }
 

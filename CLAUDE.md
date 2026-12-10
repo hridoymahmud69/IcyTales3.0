@@ -232,9 +232,9 @@ Reusable storefront building blocks that already exist — **use them before wri
 |---|---|---|---|
 | A | Admin foundation: toasts, grouped nav, shared admin components, permissions, uploads, ordering, site-content service | `feature/dynamic-content-management` (merged, PR #5); gaps closed on `feat/admin-foundation` | ✅ Done |
 | B | Catalogue: products, categories, coupons | `feat/admin-catalogue` | ✅ Done (merged, PR #7) |
-| C | Sales & customers: orders, messages, subscribers, dashboard | `feat/admin-sales` | ✅ Done (awaiting review/commit) |
-| D | Site settings: general, contact, socials, SEO, store | `feat/admin-settings` | ⏳ Next |
-| E | Content: testimonials, team, FAQs, page sections | `feat/admin-content` | |
+| C | Sales & customers: orders, messages, subscribers, dashboard | `feat/admin-sales` | ✅ Done (merged, PR #8) |
+| D | Site settings: general, contact, socials, SEO, store | `feat/admin-settings` | ✅ Done (awaiting review/commit) |
+| E | Content: testimonials, team, FAQs, page sections | `feat/admin-content` | ⏳ Next |
 | F | Product reviews, wishlist, header search, dead links | `feat/storefront-engagement` | |
 | G | QA, docs, handover | `feat/admin-qa` | |
 
@@ -253,6 +253,7 @@ Admin conventions:
 - Products have `is_active`: every storefront product query uses `Product::active()` (cart add/lines included).
 - Each resource's policy (`extends AdminPolicy`, sets `$permission`) is added in the phase that builds its admin screen.
 - Uploads need the `public/storage` link (`php artisan storage:link`).
+- Site settings (`/admin/settings`, tabs General / Contact / Social links / SEO / Store) are groups in `config/site_content.php`; `SettingsGroupForm.vue` draws each field from its definition and `SettingsRequest` builds rules by type, so a new field needs only a config entry. A field's `config` key makes a config value its default (e.g. `shop.per_page`). Read settings in PHP with `App\Support\Site::get('store.shipping_flat')` / `Site::name()`, in Vue with `useSite()` (shop name, contact, phones, emails, socials, copyright). Empty social links are hidden. Coupons the site advertises come from `Coupon::fromSetting('promo_coupon' | 'offer_coupon' | 'newsletter_coupon')`. Email sender name and tab-title suffix follow the shop name; `app.blade.php` meta (robots, description, OG image, favicon) reads the SEO and General groups.
 - Editable content: add fields to `config/site_content.php` with defaults equal to the current copy; never store HTML from admins.
 
 ### Current progress (update as pages land)

@@ -40,7 +40,9 @@ Route::middleware(['auth:admin', 'role:super admin|admin'])->name('super_admin.'
 
     // setting
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
-    Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
+    // POST (not PUT) so the image fields can upload as multipart form data.
+    Route::post('/settings/{group}', [SettingController::class, 'update'])
+        ->whereIn('group', SettingController::GROUPS)->name('settings.update');
 
     // Catalogue
     Route::resource('products', ProductController::class);

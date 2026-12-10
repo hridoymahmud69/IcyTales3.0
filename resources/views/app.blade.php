@@ -4,9 +4,28 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
+    @php
+        // Site settings: SEO + General (cached). The admin is never indexed.
+        $siteContent = app(\App\Services\SiteContentService::class);
+        $seo = $siteContent->group('seo');
+        $shopName = \App\Support\Site::name();
+        $indexable = $seo['allow_indexing'] && ! request()->is('admin', 'admin/*', 'admin-login');
+    @endphp
+    <meta name="robots" content="{{ $indexable ? 'index, follow' : 'noindex, nofollow' }}">
+    @if (filled($seo['meta_description']))
+        <meta name="description" content="{{ $seo['meta_description'] }}">
+        <meta property="og:description" content="{{ $seo['meta_description'] }}">
+    @endif
+    <meta property="og:site_name" content="{{ $shopName }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @if (filled($seo['og_image']))
+        <meta property="og:image" content="{{ url($seo['og_image']) }}">
+        <meta name="twitter:card" content="summary_large_image">
+    @endif
+    <link rel="icon" href="{{ $siteContent->get('general', 'favicon') ?: '/favicon.ico' }}">
 
-    <title data-inertia>{{ config('app.name', 'Laravel') }}</title>
+    <title data-inertia>{{ $shopName }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

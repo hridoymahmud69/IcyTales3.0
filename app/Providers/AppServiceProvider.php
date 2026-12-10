@@ -3,17 +3,21 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\Site;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Http\Kernel;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Inertia;
+use Symfony\Component\Mime\Address;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,6 +34,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Sender name of every email = the shop name from Site settings (not APP_NAME).
+        Event::listen(function (MessageSending $event) {
+            $from = $event->message->getFrom()[0] ?? null;
+            if ($from && $from->getAddress() === config('mail.from.address')) {
+                $event->message->from(new Address($from->getAddress(), Site::name()));
+            }
+        });
+
         // Public storefront forms (contact, newsletter, checkout, coupon codes): per form and visitor IP.
         RateLimiter::for('storefront-forms', fn (Request $request) => Limit::perMinute(6)->by($request->route()?->getName().'|'.$request->ip()));
 

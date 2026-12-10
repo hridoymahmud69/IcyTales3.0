@@ -1,36 +1,48 @@
 <script setup>
-const cards = [
-    {
-        title: 'Our Location',
-        icon: 'icon-location.png',
-        size: 35,
-        lines: [{ text: '121 King Street, Melbourne Victoria 3000 Australia' }],
-    },
-    {
-        title: 'Phone Number',
-        icon: 'icon-phone.png',
-        size: 35,
-        lines: [
-            { text: '(+61 3 8376 6284)', href: 'tel:+61383766284' },
-            { text: '(+800 2345 6789)', href: 'tel:+80023456789' },
-        ],
-    },
-    {
-        title: 'Email us at',
-        icon: 'icon-email.png',
-        size: 32,
-        lines: [
-            {
-                text: 'info@icedelights.com',
-                href: 'mailto:info@icedelights.com',
-            },
-            {
-                text: 'icedelights@gmail.com',
-                href: 'mailto:icedelights@gmail.com',
-            },
-        ],
-    },
-];
+import { telHref, useSite } from '@/Composables/useSite';
+import { Clock } from 'lucide-vue-next';
+import { computed } from 'vue';
+
+// Site settings > Contact (the same values the footer shows).
+const { contact, phones, emails } = useSite();
+
+const cards = computed(() =>
+    [
+        {
+            title: 'Our Location',
+            icon: 'icon-location.png',
+            size: 35,
+            lines: [{ text: contact.value.address }],
+        },
+        {
+            title: 'Phone Number',
+            icon: 'icon-phone.png',
+            size: 35,
+            // The design shows numbers in brackets.
+            lines: phones.value.map((number) => ({
+                text: `(${number})`,
+                href: telHref(number),
+            })),
+        },
+        {
+            title: 'Email us at',
+            icon: 'icon-email.png',
+            size: 32,
+            lines: emails.value.map((address) => ({
+                text: address,
+                href: `mailto:${address}`,
+            })),
+        },
+        {
+            title: 'Opening Hours',
+            iconComponent: Clock,
+            lines: (contact.value.opening_hours ?? '')
+                .split('\n')
+                .map((text) => ({ text: text.trim() }))
+                .filter((line) => line.text),
+        },
+    ].filter((card) => card.lines.some((line) => line.text)),
+);
 </script>
 
 <template>
@@ -43,7 +55,15 @@ const cards = [
             <span
                 class="bg-icy-purple mt-[3px] flex size-[75px] shrink-0 items-center justify-center rounded-full pt-[2.6px]"
             >
+                <component
+                    :is="card.iconComponent"
+                    v-if="card.iconComponent"
+                    class="size-8 text-white"
+                    :stroke-width="2.2"
+                    aria-hidden="true"
+                />
                 <img
+                    v-else
                     :src="`/assets/frontend/contact/${card.icon}`"
                     alt=""
                     aria-hidden="true"
@@ -64,7 +84,7 @@ const cards = [
                         >
                             {{ line.text }}
                         </a>
-                        <p v-else class="max-w-[198px]">{{ line.text }}</p>
+                        <p v-else class="max-w-[240px]">{{ line.text }}</p>
                     </template>
                 </div>
             </div>

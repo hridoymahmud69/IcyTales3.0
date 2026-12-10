@@ -11,7 +11,13 @@ createServer((page) =>
     createInertiaApp({
         page,
         render: renderToString,
-        title: (title) => `${title} - ${appName}`,
+        // Suffix from Site settings (SEO title suffix, else the shop name).
+        title: (title, page) => {
+            const site = page?.props?.site;
+            const suffix =
+                site?.seo?.title_suffix || site?.general?.shop_name || appName;
+            return title ? `${title} - ${suffix}` : suffix;
+        },
         resolve: (name) =>
             resolvePageComponent(
                 `./Pages/${name}.vue`,
