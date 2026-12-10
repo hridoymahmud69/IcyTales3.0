@@ -1,15 +1,19 @@
 <script setup>
 import { Facebook, Instagram, Youtube } from 'lucide-vue-next';
+import { computed } from 'vue';
 
-defineProps({
+const props = defineProps({
     member: { type: Object, required: true },
 });
 
-const socials = [
-    { key: 'facebook', label: 'Facebook', icon: Facebook },
-    { key: 'instagram', label: 'Instagram', icon: Instagram },
-    { key: 'youtube', label: 'YouTube', icon: Youtube },
-];
+// Only the profiles the admin filled in (empty links are left out by the server).
+const socials = computed(() =>
+    [
+        { key: 'facebook', label: 'Facebook', icon: Facebook },
+        { key: 'instagram', label: 'Instagram', icon: Instagram },
+        { key: 'youtube', label: 'YouTube', icon: Youtube },
+    ].filter((social) => props.member.socials?.[social.key]),
+);
 </script>
 
 <template>
@@ -31,7 +35,9 @@ const socials = [
         <ul class="mt-4 flex items-center gap-[9px]">
             <li v-for="social in socials" :key="social.key">
                 <a
-                    :href="member.socials?.[social.key] ?? '#'"
+                    :href="member.socials[social.key]"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     class="bg-icy-pink hover:bg-icy-purple flex size-[45px] items-center justify-center rounded-full text-white transition-colors"
                     :aria-label="`${member.name} on ${social.label}`"
                 >

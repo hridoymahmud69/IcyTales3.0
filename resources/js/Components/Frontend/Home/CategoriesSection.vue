@@ -1,7 +1,10 @@
 <script setup>
 import CategoryCard from '@/Components/Frontend/CategoryCard.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
+import { usePageContent } from '@/Composables/pageContent';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
+
+const content = usePageContent();
 
 defineProps({ categories: { type: Array, required: true } });
 
@@ -14,11 +17,10 @@ const categoryHref = (category) =>
     <section class="bg-white pt-20 pb-20 xl:pt-[142px] xl:pb-[150px]">
         <div class="mx-auto max-w-[1520px] px-5 sm:px-[15px]">
             <SectionHeading
-                subtitle="Browse through our different categories to find your favorite ice cream treats."
+                :text="content.categories_heading"
+                :subtitle="content.categories_subtitle"
                 subtitle-class="xl:mt-6"
-            >
-                Explore Our <em>Categories</em>
-            </SectionHeading>
+            />
             <div
                 class="mt-10 grid gap-[30px] sm:grid-cols-2 xl:mt-[52px] xl:grid-cols-4"
             >

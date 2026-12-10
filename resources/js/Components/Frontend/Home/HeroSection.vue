@@ -1,6 +1,9 @@
 <script setup>
 import PillButton from '@/Components/Frontend/PillButton.vue';
+import { emphasize, usePageContent } from '@/Composables/pageContent';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
+
+const content = usePageContent();
 
 const { href } = useSiteLinks();
 </script>
@@ -30,28 +33,28 @@ const { href } = useSiteLinks();
                     <span
                         class="font-berkshire text-icy-ink text-[28px] leading-10 md:text-[40px]"
                     >
-                        Welcome to The
+                        {{ content.hero_eyebrow }}
                     </span>
                 </p>
                 <h1
                     class="font-berkshire text-icy-heading mt-3.5 text-[56px] leading-[1] md:text-[84px] xl:-ml-2.5 xl:max-w-[842px] xl:text-[112px] xl:leading-[108px]"
-                >
-                    Discover
-                    <span class="font-berkshire text-icy-pink">Sweet</span
-                    ><br />Delights!
-                </h1>
+                    v-html="
+                        emphasize(content.hero_heading, {
+                            emClass: 'font-berkshire text-icy-pink not-italic',
+                        })
+                    "
+                />
                 <p
                     class="text-icy-ink mt-6 max-w-[560px] text-[18px] leading-[30px] md:text-[22px] xl:mt-[28.5px]"
                 >
-                    Relish the timeless taste of handcrafted ice cream, made
-                    with passion and the finest ingredients.
+                    {{ content.hero_text }}
                 </p>
                 <PillButton
                     :href="href('shop.index')"
                     color="purple"
                     class="mt-8 px-[37px] xl:mt-[33.5px]"
                 >
-                    Browse Our Classic Flavors
+                    {{ content.hero_button }}
                 </PillButton>
             </div>
 

@@ -10,11 +10,13 @@
         $seo = $siteContent->group('seo');
         $shopName = \App\Support\Site::name();
         $indexable = $seo['allow_indexing'] && ! request()->is('admin', 'admin/*', 'admin-login');
+        // A page's own description (admin > Content > Pages) wins over the site default.
+        $description = data_get($page, 'props.content.meta_description') ?: $seo['meta_description'];
     @endphp
     <meta name="robots" content="{{ $indexable ? 'index, follow' : 'noindex, nofollow' }}">
-    @if (filled($seo['meta_description']))
-        <meta name="description" content="{{ $seo['meta_description'] }}">
-        <meta property="og:description" content="{{ $seo['meta_description'] }}">
+    @if (filled($description))
+        <meta name="description" content="{{ $description }}">
+        <meta property="og:description" content="{{ $description }}">
     @endif
     <meta property="og:site_name" content="{{ $shopName }}">
     <meta property="og:type" content="website">

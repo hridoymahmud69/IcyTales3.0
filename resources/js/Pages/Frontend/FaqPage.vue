@@ -9,6 +9,9 @@ import { Head } from '@inertiajs/vue3';
 defineOptions({ layout: FrontendLayout });
 
 defineProps({
+    faqs: { type: Array, required: true },
+    // Page copy (admin > Content > Pages > FAQ); sections read it with usePageContent().
+    content: { type: Object, required: true },
     // Coupon from Site settings > Store; null hides the offer section.
     offer: { type: Object, default: null },
 });
@@ -17,7 +20,7 @@ defineProps({
 <template>
     <Head title="FAQ" />
     <PageBanner title="Faq's" />
-    <FaqSection />
+    <FaqSection v-if="faqs.length" :faqs="faqs" />
     <LimitedOfferSection v-if="offer" :offer="offer" />
     <NewsletterSection />
 </template>

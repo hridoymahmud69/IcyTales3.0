@@ -11,6 +11,11 @@ import { computed } from 'vue';
  * or footer, like the 404. The form joins the newsletter list, so subscribers
  * get the same welcome email and unsubscribe link as the main signup.
  */
+defineProps({
+    // Page copy (admin > Content > Pages).
+    content: { type: Object, required: true },
+});
+
 const { href } = useSiteLinks();
 const page = usePage();
 
@@ -42,10 +47,10 @@ const { socials } = useSite();
             <h1
                 class="font-berkshire mt-12 text-[60px] leading-none sm:mt-[78px] sm:text-[90px] sm:whitespace-nowrap"
             >
-                Coming Soon
+                {{ content.heading }}
             </h1>
             <p class="text-icy-body mt-6 text-[16px] leading-6">
-                Be the first to know when our new site is live.
+                {{ content.text }}
             </p>
 
             <form

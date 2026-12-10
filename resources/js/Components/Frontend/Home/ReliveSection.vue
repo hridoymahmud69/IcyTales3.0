@@ -1,6 +1,9 @@
 <script setup>
 import PillButton from '@/Components/Frontend/PillButton.vue';
+import { emphasize, usePageContent } from '@/Composables/pageContent';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
+
+const content = usePageContent();
 
 const { href } = useSiteLinks();
 </script>
@@ -69,19 +72,20 @@ const { href } = useSiteLinks();
             <div class="xl:pt-[180px]">
                 <h2
                     class="font-berkshire text-icy-ink text-[40px] leading-[1.07] md:text-[52px] xl:text-[60px] xl:leading-16"
-                >
-                    Relive the Sweet<br />Memories of Classic<br />
-                    <span class="font-berkshire text-icy-pink">Ice Creams</span>
-                </h2>
+                    v-html="
+                        emphasize(content.relive_heading, {
+                            emClass: 'font-berkshire text-icy-pink not-italic',
+                        })
+                    "
+                />
                 <p
                     class="text-icy-body mt-6 max-w-[470px] text-[18px] leading-[30px] md:text-[20px] xl:mt-7"
                 >
-                    From rich chocolate fudge to creamy vanilla sundaes,
-                    discover our menu of classic ice cream creations.
+                    {{ content.relive_text }}
                 </p>
-                <PillButton :href="href('shop.index')" class="mt-8"
-                    >Explore Our Menu</PillButton
-                >
+                <PillButton :href="href('shop.index')" class="mt-8">{{
+                    content.relive_button
+                }}</PillButton>
             </div>
         </div>
     </section>

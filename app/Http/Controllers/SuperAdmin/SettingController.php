@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\SuperAdmin\Concerns\SavesSiteContent;
 use App\Http\Requests\SuperAdmin\SettingsRequest;
 use App\Models\Coupon;
 use App\Models\Setting;
@@ -10,7 +11,6 @@ use App\Services\ImageUploadService;
 use App\Services\SiteContentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,6 +21,8 @@ use Inertia\Response;
  */
 class SettingController extends Controller
 {
+    use SavesSiteContent;
+
     public const GROUPS = ['general', 'contact', 'social', 'seo', 'store'];
 
     public function __construct(
@@ -32,15 +34,7 @@ class SettingController extends Controller
     {
         Gate::authorize('viewAny', Setting::class);
 
-        $groups = collect(self::GROUPS)->mapWithKeys(fn (string $group) => [$group => [
-            'label' => $this->content->groups()[$group]['label'],
-            'description' => $this->content->groups()[$group]['description'] ?? null,
-            // Definitions for the form only: no validation rules or defaults.
-            'fields' => collect($this->content->fields($group))
-                ->map(fn (array $field) => Arr::only($field, ['type', 'label', 'help', 'placeholder', 'fields', 'max']))
-                ->all(),
-            'values' => $this->content->group($group),
-        ]]);
+        $groups = collect(self::GROUPS)->mapWithKeys(fn (string $group) => [$group => $this->formGroup($this->content, $group)]);
 
         return Inertia::render('SuperAdmin/Setting/Index', [
             'groups' => $groups,
@@ -57,30 +51,9 @@ class SettingController extends Controller
     {
         Gate::authorize('update', Setting::class);
 
-        $current = $this->content->group($group);
-        $values = [];
-
-        foreach ($request->fields() as $key => $field) {
-            $values[$key] = match ($field['type']) {
-                'image' => $request->boolean($key.'_remove')
-                    ? $this->removeImage($current[$key] ?? null)
-                    : $this->images->replace($current[$key] ?? null, $request->file($key), 'settings'),
-                'number' => (int) $request->validated($key),
-                'money' => round((float) $request->validated($key), 2),
-                default => $request->validated($key),
-            };
-        }
-
-        $this->content->save($group, $values);
+        $this->saveGroup($request, $group, $this->content, $this->images, 'settings');
 
         return to_route('super_admin.settings.index', ['tab' => $group])
             ->with('success', __(':group settings saved.', ['group' => $this->content->groups()[$group]['label']]));
-    }
-
-    private function removeImage(?string $path): null
-    {
-        $this->images->delete($path);
-
-        return null;
     }
 }

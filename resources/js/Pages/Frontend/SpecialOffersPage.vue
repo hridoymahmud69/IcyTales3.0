@@ -14,6 +14,8 @@ defineProps({
     offers: { type: Array, required: true },
     // Promoted coupon for the Summer Special banner; null hides the banner.
     promo: { type: Object, default: null },
+    // Page copy (admin > Content > Pages > Special Offers); sections read it with usePageContent().
+    content: { type: Object, required: true },
 });
 
 const { addToCart } = useCart();

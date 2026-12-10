@@ -10,6 +10,11 @@ import { computed } from 'vue';
 
 defineOptions({ layout: FrontendLayout });
 
+defineProps({
+    // Page copy (admin > Content > Pages).
+    content: { type: Object, required: true },
+});
+
 const { contact, shopName } = useSite();
 
 // Site settings > Contact > Map location; empty hides the map.
@@ -27,10 +32,9 @@ const mapSrc = computed(() =>
     <section class="pt-20 pb-20 xl:pt-[140px] xl:pb-[150px]">
         <div class="mx-auto max-w-[1140px] px-5 sm:px-[15px]">
             <SectionHeading
-                subtitle="Reach out and connect with us today for any inquiries or assistance!"
-            >
-                Get in <em>Touch</em> With Us
-            </SectionHeading>
+                :text="content.heading"
+                :subtitle="content.subtitle"
+            />
 
             <div
                 class="mt-12 grid gap-12 lg:grid-cols-[350px_1fr] lg:gap-x-[50px] xl:mt-20 xl:gap-x-[74px]"

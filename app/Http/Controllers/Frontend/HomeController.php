@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\Product;
+use App\Models\Testimonial;
+use App\Support\Site;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,6 +29,9 @@ class HomeController extends Controller
             'bestSellers' => $bestSellers->concat($rest)->values(),
             'categories' => Category::ordered()->get(['id', 'name', 'slug', 'image']),
             'promo' => Coupon::promotion()?->toPromo(),
+            'testimonials' => Testimonial::active()->where('show_on_home', true)->ordered()->get()
+                ->map->toCard(),
+            'content' => Site::page('home'),
         ]);
     }
 }

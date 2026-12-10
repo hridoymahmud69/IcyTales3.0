@@ -6,10 +6,14 @@ use App\Http\Controllers\SuperAdmin\CategoryController;
 use App\Http\Controllers\SuperAdmin\ContactMessageController;
 use App\Http\Controllers\SuperAdmin\CouponController;
 use App\Http\Controllers\SuperAdmin\DashboardController;
+use App\Http\Controllers\SuperAdmin\FaqController;
 use App\Http\Controllers\SuperAdmin\NewsletterSubscriberController;
 use App\Http\Controllers\SuperAdmin\OrderController;
+use App\Http\Controllers\SuperAdmin\PageContentController;
 use App\Http\Controllers\SuperAdmin\ProductController;
 use App\Http\Controllers\SuperAdmin\SettingController;
+use App\Http\Controllers\SuperAdmin\TeamMemberController;
+use App\Http\Controllers\SuperAdmin\TestimonialController;
 use App\Http\Controllers\SuperAdmin\UsersController;
 use Illuminate\Support\Facades\Route;
 
@@ -61,5 +65,18 @@ Route::middleware(['auth:admin', 'role:super admin|admin'])->name('super_admin.'
     // Before the resource so "export" is not taken for a subscriber id.
     Route::get('/subscribers/export', [NewsletterSubscriberController::class, 'export'])->name('subscribers.export');
     Route::resource('subscribers', NewsletterSubscriberController::class)->only(['index', 'show', 'destroy']);
+
+    // Content collections
+    Route::resource('testimonials', TestimonialController::class);
+    Route::post('/testimonials/{testimonial}/reorder', [TestimonialController::class, 'reorder'])->name('testimonials.reorder');
+    Route::resource('team', TeamMemberController::class)->parameters(['team' => 'member']);
+    Route::post('/team/{member}/reorder', [TeamMemberController::class, 'reorder'])->name('team.reorder');
+    Route::resource('faqs', FaqController::class);
+    Route::post('/faqs/{faq}/reorder', [FaqController::class, 'reorder'])->name('faqs.reorder');
+
+    // Page sections (editable copy of each storefront page)
+    Route::get('/pages', [PageContentController::class, 'index'])->name('pages.index');
+    Route::post('/pages/{group}', [PageContentController::class, 'update'])
+        ->whereIn('group', PageContentController::GROUPS)->name('pages.update');
 
 });

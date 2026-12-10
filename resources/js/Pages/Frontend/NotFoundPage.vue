@@ -8,6 +8,11 @@ import { ArrowLeft } from 'lucide-vue-next';
  * Storefront 404 (Figma "404", 1:3988): a full-screen page with no header or
  * footer, like the design. Rendered by the exception handler in bootstrap/app.php.
  */
+defineProps({
+    // Page copy (admin > Content > Pages).
+    content: { type: Object, required: true },
+});
+
 const { href } = useSiteLinks();
 </script>
 
@@ -27,13 +32,12 @@ const { href } = useSiteLinks();
             <h1
                 class="mt-8 text-[28px] leading-9 font-medium sm:mt-10 sm:text-[36px] sm:leading-10"
             >
-                Sorry! The Page Not Found ;(
+                {{ content.heading }}
             </h1>
             <p
                 class="text-icy-body mt-5 max-w-[646px] text-[18px] leading-7 sm:text-[20px]"
             >
-                The page you are looking for may have melted away, moved, or
-                never existed. Let's get you back to something sweet.
+                {{ content.text }}
             </p>
             <PillButton
                 :href="href('home')"

@@ -22,6 +22,7 @@ defineProps({
         </blockquote>
         <figcaption class="mt-auto flex items-start gap-[15px] pt-[21px]">
             <img
+                v-if="review.avatar"
                 :src="review.avatar"
                 :alt="review.name"
                 width="54"
@@ -29,14 +30,20 @@ defineProps({
                 class="mt-[3px] ml-px size-[54px] shrink-0 rounded-full object-cover"
                 loading="lazy"
             />
+            <span
+                v-else
+                class="bg-icy-pink mt-[3px] ml-px flex size-[54px] shrink-0 items-center justify-center rounded-full text-[22px] font-bold text-white"
+                aria-hidden="true"
+                >{{ review.name.charAt(0) }}</span
+            >
             <div>
                 <div
                     class="flex h-6 items-center gap-[3px]"
                     role="img"
-                    :aria-label="`Rated ${review.rating ?? 5} out of 5`"
+                    :aria-label="`Rated ${review.rating} out of 5`"
                 >
                     <Star
-                        v-for="n in 5"
+                        v-for="n in review.rating"
                         :key="n"
                         class="size-[13px] fill-[#ffc045] text-[#ffc045]"
                         :stroke-width="0"
@@ -47,8 +54,11 @@ defineProps({
                 >
                     {{ review.name }}
                 </p>
-                <p class="text-icy-body mt-[3px] text-[14px] leading-5">
-                    Happy Client
+                <p
+                    v-if="review.role"
+                    class="text-icy-body mt-[3px] text-[14px] leading-5"
+                >
+                    {{ review.role }}
                 </p>
             </div>
         </figcaption>

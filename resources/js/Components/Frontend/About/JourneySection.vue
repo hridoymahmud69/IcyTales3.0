@@ -1,6 +1,9 @@
 <script setup>
 import PillButton from '@/Components/Frontend/PillButton.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
+import { paragraphs, usePageContent } from '@/Composables/pageContent';
+
+const content = usePageContent();
 </script>
 
 <template>
@@ -26,25 +29,16 @@ import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
             />
 
             <div class="lg:ml-auto lg:w-[565px]">
-                <SectionHeading align="left">
-                    Our <em>Journey</em> Began<br />
-                    With a Simple Dream
-                </SectionHeading>
+                <SectionHeading :text="content.journey_heading" align="left" />
                 <p
-                    class="text-icy-body mt-6 text-[17px] leading-[30px] md:text-[20px] md:leading-8 xl:mt-9"
+                    v-for="(text, index) in paragraphs(content.journey_text)"
+                    :key="index"
+                    :class="[
+                        'text-icy-body text-[17px] leading-[30px] md:text-[20px] md:leading-8',
+                        index === 0 ? 'mt-6 xl:mt-9' : 'mt-[18px]',
+                    ]"
                 >
-                    Our goal is to make the best ice cream using only the
-                    finest, natural ingredients. From rich, creamy classics to
-                    adventurous new creations, every flavor is meticulously
-                    crafted in-house to ensure the highest quality and
-                    freshness.
-                </p>
-                <p
-                    class="text-icy-body mt-[18px] text-[17px] leading-[30px] md:text-[20px] md:leading-8"
-                >
-                    We take pride in offering a diverse range of options,
-                    including dairy-free, vegan, and gluten-free choices, so
-                    everyone can find their perfect scoop.
+                    {{ text }}
                 </p>
                 <PillButton href="#" class="mt-[38px]">Read More</PillButton>
             </div>

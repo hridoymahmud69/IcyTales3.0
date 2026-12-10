@@ -108,7 +108,7 @@ Reusable storefront building blocks that already exist — **use them before wri
 | `CategoryCard`, `ProductCarousel`, `CarouselDots` | Category tiles, paged scroll-snap carousel, carousel dots |
 | `NewsletterSection`, `InstagramSection` | Shared bottom sections that repeat across many Figma pages |
 | `PageBanner` | Gradient title + breadcrumb pill at the top of every inner page. Props: `title`, `crumbs` (trail before the page, `[{label, route?}]`), `current` (last crumb if it differs from the title) |
-| `TeamMemberCard` | Circle portrait + name/role + social circles (About carousel, Team grid); data in `Composables/teamMembers.js` |
+| `TeamMemberCard` | Circle portrait + name/role + social circles (About carousel, Team grid); members come from the `team_members` table (`TeamMember::toCard()`), empty social links are hidden |
 | `LegalContent` | Document layout for Privacy / Terms (`heading`, `intro`, `sections`, `outro`) |
 | `ProductCarousel` props | `itemClass` (slide widths, default 4-up) and `dotsClass`; reuse it for any paged card row (e.g. reviews 3-up) |
 | `useCart()` | `addToCart(product, {quantity, color, size}?, visitOptions?)` → posts to `cart.add`; the server picks the first colour/size when none are sent |
@@ -234,8 +234,8 @@ Reusable storefront building blocks that already exist — **use them before wri
 | B | Catalogue: products, categories, coupons | `feat/admin-catalogue` | ✅ Done (merged, PR #7) |
 | C | Sales & customers: orders, messages, subscribers, dashboard | `feat/admin-sales` | ✅ Done (merged, PR #8) |
 | D | Site settings: general, contact, socials, SEO, store | `feat/admin-settings` | ✅ Done (awaiting review/commit) |
-| E | Content: testimonials, team, FAQs, page sections | `feat/admin-content` | ⏳ Next |
-| F | Product reviews, wishlist, header search, dead links | `feat/storefront-engagement` | |
+| E | Content: testimonials, team, FAQs, page sections | `feat/admin-content` | ✅ Done (awaiting review/commit) |
+| F | Product reviews, wishlist, header search, dead links | `feat/storefront-engagement` | ⏳ Next |
 | G | QA, docs, handover | `feat/admin-qa` | |
 
 Admin conventions:
@@ -255,6 +255,8 @@ Admin conventions:
 - Uploads need the `public/storage` link (`php artisan storage:link`).
 - Site settings (`/admin/settings`, tabs General / Contact / Social links / SEO / Store) are groups in `config/site_content.php`; `SettingsGroupForm.vue` draws each field from its definition and `SettingsRequest` builds rules by type, so a new field needs only a config entry. A field's `config` key makes a config value its default (e.g. `shop.per_page`). Read settings in PHP with `App\Support\Site::get('store.shipping_flat')` / `Site::name()`, in Vue with `useSite()` (shop name, contact, phones, emails, socials, copyright). Empty social links are hidden. Coupons the site advertises come from `Coupon::fromSetting('promo_coupon' | 'offer_coupon' | 'newsletter_coupon')`. Email sender name and tab-title suffix follow the shop name; `app.blade.php` meta (robots, description, OG image, favicon) reads the SEO and General groups.
 - Editable content: add fields to `config/site_content.php` with defaults equal to the current copy; never store HTML from admins.
+- Content collections (Content → Testimonials / Team / FAQs): `testimonials` (`show_on_home`, `show_on_reviews`, `rating`), `team_members` (`socials` JSON), `faqs`; all have `is_active` + `sort_order`. Editors live in `Components/Admin/Content/`; `ContentSeeder` seeds the design copy with `firstOrCreate` (re-seeding never undoes admin edits). Storefront sections hide when their list is empty.
+- Page sections (Content → Pages, `PageContentController`, permission `manage content`): `page_<name>` groups are sent to their page as the `content` prop via `Site::page('<name>')` and read in sections with `usePageContent()`; `block_<name>` groups (newsletter, instagram, promo) are shared and read with `useBlock('<name>')`. Headings use `*pink words*` and new lines; render them with `SectionHeading :text` or `emphasize()` from `Composables/pageContent.js` (it escapes everything first — never `v-html` admin text any other way). Multi-paragraph text splits on empty lines (`paragraphs()`), `:badge`/`:offer` placeholders use `fill()`. Each page group has `meta_description`, which `app.blade.php` prefers over the SEO default. Settings and Pages share `SavesSiteContent` and `SettingsGroupForm` (`action` prop).
 
 ### Current progress (update as pages land)
 

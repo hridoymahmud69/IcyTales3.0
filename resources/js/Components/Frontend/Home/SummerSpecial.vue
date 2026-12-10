@@ -1,5 +1,6 @@
 <script setup>
 import PillButton from '@/Components/Frontend/PillButton.vue';
+import { emphasize, fill, useBlock } from '@/Composables/pageContent';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
 import { computed } from 'vue';
 
@@ -15,6 +16,9 @@ const props = defineProps({
 });
 
 const { href } = useSiteLinks();
+
+// Wording from admin > Content > Pages > Summer Special banner.
+const banner = useBlock('promo');
 
 // "Use code: SUMMER50 at checkout[ on orders over $30.00]. [Ends August 31, 2027.]"
 const codeLine = computed(() => {
@@ -64,20 +68,19 @@ const codeLine = computed(() => {
             <div class="relative z-10">
                 <h2
                     class="font-berkshire text-[64px] leading-none text-white md:text-[88px] xl:text-[112px] xl:leading-[112px]"
-                >
-                    Summer<br />Special!
-                </h2>
+                    v-html="emphasize(banner.heading)"
+                />
                 <p
                     class="mt-6 text-[22px] leading-[30px] text-white md:text-[30px] xl:mt-10"
                 >
-                    Get {{ promo.badge }} Off Your Whole Summer Order!
+                    {{ fill(banner.text, { badge: promo.badge }) }}
                 </p>
                 <div class="mt-9 flex flex-wrap items-center gap-x-3.5 gap-y-4">
                     <PillButton
                         :href="href(ctaRoute)"
                         class="shadow-[0_3px_22px_3px_rgba(248,61,142,0.13)]"
                     >
-                        Get This Deal
+                        {{ banner.button }}
                     </PillButton>
                     <p class="text-[16px] leading-6 text-white">
                         {{ codeLine }}

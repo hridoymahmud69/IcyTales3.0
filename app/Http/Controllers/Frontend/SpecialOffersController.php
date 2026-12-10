@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use App\Models\Product;
+use App\Support\Site;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,6 +19,7 @@ class SpecialOffersController extends Controller
                 'discount_percent', 'image', 'card_color', 'rating',
             ]),
             'promo' => Coupon::promotion()?->toPromo(),
+            'content' => Site::page('offers'),
         ]);
     }
 }
