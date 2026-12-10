@@ -1,7 +1,11 @@
 <script setup>
 import PillButton from '@/Components/Frontend/PillButton.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
-import { paragraphs, usePageContent } from '@/Composables/pageContent';
+import {
+    isExternal,
+    paragraphs,
+    usePageContent,
+} from '@/Composables/pageContent';
 
 const content = usePageContent();
 </script>
@@ -40,7 +44,13 @@ const content = usePageContent();
                 >
                     {{ text }}
                 </p>
-                <PillButton href="#" class="mt-[38px]">Read More</PillButton>
+                <PillButton
+                    v-if="content.journey_link"
+                    :href="content.journey_link"
+                    :external="isExternal(content.journey_link)"
+                    class="mt-[38px]"
+                    >{{ content.journey_button }}</PillButton
+                >
             </div>
         </div>
     </section>

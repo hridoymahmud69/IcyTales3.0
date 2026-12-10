@@ -9,8 +9,11 @@ const content = usePageContent();
 defineProps({ categories: { type: Array, required: true } });
 
 const { href, has } = useSiteLinks();
+// Opens the shop filtered to the category (the shop reads categories[]=slug).
 const categoryHref = (category) =>
-    has('shop.index') ? `${href('shop.index')}?category=${category.slug}` : '#';
+    has('shop.index')
+        ? `${href('shop.index')}?${new URLSearchParams([['categories[]', category.slug]])}`
+        : '#';
 </script>
 
 <template>

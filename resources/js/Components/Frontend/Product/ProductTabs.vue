@@ -1,9 +1,12 @@
 <script setup>
+import ProductReviews from '@/Components/Frontend/Product/ProductReviews.vue';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
 import { computed } from 'vue';
 
 const props = defineProps({
     product: { type: Object, required: true },
+    // Approved reviews (paginator), see ProductReviews.
+    reviews: { type: Object, required: true },
 });
 
 const paragraphs = computed(() =>
@@ -41,7 +44,9 @@ const trigger =
             <TabsTrigger value="info" :class="trigger"
                 >Additional Information</TabsTrigger
             >
-            <TabsTrigger value="reviews" :class="trigger">Reviews</TabsTrigger>
+            <TabsTrigger value="reviews" :class="trigger"
+                >Reviews ({{ reviews.total }})</TabsTrigger
+            >
         </TabsList>
 
         <TabsContent
@@ -64,14 +69,8 @@ const trigger =
             </dl>
         </TabsContent>
 
-        <TabsContent
-            value="reviews"
-            class="text-icy-body mt-7 text-[16px] leading-7"
-        >
-            <p>
-                Rated {{ Number(product.rating).toFixed(1) }} out of 5 by our
-                customers. Written reviews are coming soon.
-            </p>
+        <TabsContent value="reviews" class="mt-7 text-[16px] leading-7">
+            <ProductReviews :product="product" :reviews="reviews" />
         </TabsContent>
     </TabsRoot>
 </template>

@@ -203,3 +203,27 @@ describe('storefront pages', function () {
             ->missing('site.page_home'));
     });
 });
+
+describe('about page buttons', function () {
+    it('link to the Team and Reviews pages by default', function () {
+        $this->get(route('about'))->assertInertia(fn (Assert $page) => $page
+            ->where('content.journey_link', '/team')
+            ->where('content.mission_link', '/reviews')
+            ->where('content.journey_button', 'Read More'));
+    });
+
+    it('accept site paths and web addresses only', function (string $link, bool $valid) {
+        actingAsAdmin(['manage content']);
+
+        $response = $this->post(route('super_admin.pages.update', 'page_about'), pageForm('page_about', ['mission_link' => $link]));
+
+        $valid ? $response->assertSessionHasNoErrors() : $response->assertSessionHasErrors('mission_link');
+    })->with([
+        'site path' => ['/shop', true],
+        'web address' => ['https://example.com/story', true],
+        'empty hides the button' => ['', true],
+        'protocol-relative' => ['//evil.test', false],
+        'javascript' => ['javascript:alert(1)', false],
+        'bare word' => ['team', false],
+    ]);
+});

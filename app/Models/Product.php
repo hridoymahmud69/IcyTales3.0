@@ -32,6 +32,8 @@ class Product extends Model
             'compare_at_price' => 'decimal:2',
             'discount_percent' => 'integer',
             'rating' => 'decimal:1',
+            'initial_rating' => 'decimal:1',
+            'reviews_count' => 'integer',
             'is_featured' => 'boolean',
             'is_best_seller' => 'boolean',
             'is_active' => 'boolean',
@@ -48,6 +50,27 @@ class Product extends Model
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    /**
+     * Cache the average of approved reviews in `rating` (cards and "Top Rated" sorting
+     * read it); without approved reviews the admin's starting rating is shown.
+     */
+    public function refreshRating(): void
+    {
+        $approved = $this->reviews()->approved();
+        $count = $approved->count();
+
+        $this->forceFill([
+            'reviews_count' => $count,
+            // A just-created model has no initial_rating attribute until reloaded: the column defaults to 0.
+            'rating' => $count > 0 ? round((float) $approved->avg('rating'), 1) : ($this->initial_rating ?? 0),
+        ])->saveQuietly();
     }
 
     /**

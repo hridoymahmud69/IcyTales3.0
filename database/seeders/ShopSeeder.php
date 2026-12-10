@@ -73,7 +73,7 @@ class ShopSeeder extends Seeder
             .'ingredients, slow-churned until silky smooth and served the way ice cream should be.';
 
         foreach ($products as $index => [$name, $short, $price, $image, $color, $category, $featured, $bestSeller]) {
-            Product::updateOrCreate(
+            $product = Product::updateOrCreate(
                 ['slug' => Str::slug($name)],
                 [
                     'category_id' => $categoryIds[$category],
@@ -87,12 +87,14 @@ class ShopSeeder extends Seeder
                     'card_color' => $color,
                     'colors' => $colors,
                     'sizes' => ['L', 'M', 'S'],
-                    'rating' => 4.9,
+                    // Starting rating: shown until the product has approved reviews.
+                    'initial_rating' => 4.9,
                     'is_featured' => $featured,
                     'is_best_seller' => $bestSeller,
                     'sort_order' => $index,
                 ],
             );
+            $product->refreshRating();
         }
     }
 }

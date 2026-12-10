@@ -6,6 +6,8 @@ import { computed } from 'vue';
 
 const props = defineProps({
     href: { type: String, default: null },
+    // Full https:// address of another site: a plain link in a new tab, not an Inertia visit.
+    external: { type: Boolean, default: false },
     type: { type: String, default: 'button' },
     color: { type: String, default: 'pink' }, // pink | purple
     size: { type: String, default: 'md' }, // md (62px) | sm (52px)
@@ -35,7 +37,17 @@ const classes = computed(() =>
 </script>
 
 <template>
-    <Link v-if="href" :href="href" :class="classes">
+    <a
+        v-if="href && external"
+        :href="href"
+        target="_blank"
+        rel="noopener noreferrer"
+        :class="classes"
+    >
+        <slot />
+        <ArrowRight v-if="arrow" class="size-3.5 shrink-0" :stroke-width="3" />
+    </a>
+    <Link v-else-if="href" :href="href" :class="classes">
         <slot />
         <ArrowRight v-if="arrow" class="size-3.5 shrink-0" :stroke-width="3" />
     </Link>

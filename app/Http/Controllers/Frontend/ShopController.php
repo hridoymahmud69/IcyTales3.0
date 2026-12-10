@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductReview;
 use App\Support\Site;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -14,7 +15,7 @@ use Inertia\Response;
 class ShopController extends Controller
 {
     // The shop grid shows the current price only (no "was" price, matching the design).
-    private const CARD_COLUMNS = [
+    public const CARD_COLUMNS = [
         'id', 'category_id', 'name', 'slug', 'short_description', 'price',
         'image', 'card_color', 'rating',
     ];
@@ -58,7 +59,7 @@ class ShopController extends Controller
             'product' => [
                 ...$product->only([
                     'id', 'name', 'slug', 'short_description', 'description', 'price',
-                    'compare_at_price', 'image', 'card_color', 'rating', 'colors', 'sizes',
+                    'compare_at_price', 'image', 'card_color', 'rating', 'reviews_count', 'colors', 'sizes',
                 ]),
                 'category' => $product->category?->only(['name', 'slug']),
                 // Main image first, then any extra gallery shots.
@@ -68,6 +69,11 @@ class ShopController extends Controller
                     ->values(),
             ],
             'related' => $related,
+            // Approved reviews, newest first; paged with ?reviews_page= (partial reloads).
+            'reviews' => $product->reviews()->approved()
+                ->latest('approved_at')->latest('id')
+                ->paginate(5, ['*'], 'reviews_page')
+                ->through(fn (ProductReview $review) => $review->toPublic()),
         ]);
     }
 

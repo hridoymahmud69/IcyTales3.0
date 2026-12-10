@@ -115,6 +115,9 @@ Reusable storefront building blocks that already exist — **use them before wri
 | `QuantityStepper` | "- n +" pill, `v-model`, `size="md" \| "sm"` (product page / cart rows) |
 | `Cart/OrderSummary` | Order Summary card (totals, coupon form when `editable-coupon`); CTA goes in the default slot |
 | `Composables/money.js` | `money(v)` → "$4.99", `amount(v)` → "4.99" |
+| `useWishlist()` / `App\Services\WishlistService` | Session wishlist (`wishlist` = `[product_id, …]`): `has(product)`, `toggle(product)`, `moveToCart(product)`; ids shared as `wishlist_ids`. `ProductCard`, `ProductDetails` and the header heart use it |
+| `Product/ProductReviews` | Reviews tab: approved reviews (paged with `reviews_page`, partial reload) + the review form |
+| `HeaderSearch` | Header search dialog → `shop.index?q=` |
 | `App\Services\CartService` | Session cart (`cart` = `[lineKey => {product_id, quantity, color, size}]`, `cart_coupon`); `summary()` returns server-side totals. Never trust client prices |
 
 ## 5. Design implementation rules (Figma → code)
@@ -235,8 +238,8 @@ Reusable storefront building blocks that already exist — **use them before wri
 | C | Sales & customers: orders, messages, subscribers, dashboard | `feat/admin-sales` | ✅ Done (merged, PR #8) |
 | D | Site settings: general, contact, socials, SEO, store | `feat/admin-settings` | ✅ Done (awaiting review/commit) |
 | E | Content: testimonials, team, FAQs, page sections | `feat/admin-content` | ✅ Done (awaiting review/commit) |
-| F | Product reviews, wishlist, header search, dead links | `feat/storefront-engagement` | ⏳ Next |
-| G | QA, docs, handover | `feat/admin-qa` | |
+| F | Product reviews, wishlist, header search, dead links | `feat/storefront-engagement` | ✅ Done (awaiting review/commit) |
+| G | QA, docs, handover | `feat/admin-qa` | ⏳ Next |
 
 Admin conventions:
 - Nav items live in `groups` in `AuthenticatedLayout.vue`; an item shows only when its route exists **and** the admin has its permission. Related screens go under one collapsible parent with `children` (e.g. Catalogue → **Products** → All Products / Categories / Coupons / Reviews); children are filtered the same way, and the parent hides when none is visible.
@@ -256,6 +259,8 @@ Admin conventions:
 - Site settings (`/admin/settings`, tabs General / Contact / Social links / SEO / Store) are groups in `config/site_content.php`; `SettingsGroupForm.vue` draws each field from its definition and `SettingsRequest` builds rules by type, so a new field needs only a config entry. A field's `config` key makes a config value its default (e.g. `shop.per_page`). Read settings in PHP with `App\Support\Site::get('store.shipping_flat')` / `Site::name()`, in Vue with `useSite()` (shop name, contact, phones, emails, socials, copyright). Empty social links are hidden. Coupons the site advertises come from `Coupon::fromSetting('promo_coupon' | 'offer_coupon' | 'newsletter_coupon')`. Email sender name and tab-title suffix follow the shop name; `app.blade.php` meta (robots, description, OG image, favicon) reads the SEO and General groups.
 - Editable content: add fields to `config/site_content.php` with defaults equal to the current copy; never store HTML from admins.
 - Content collections (Content → Testimonials / Team / FAQs): `testimonials` (`show_on_home`, `show_on_reviews`, `rating`), `team_members` (`socials` JSON), `faqs`; all have `is_active` + `sort_order`. Editors live in `Components/Admin/Content/`; `ContentSeeder` seeds the design copy with `firstOrCreate` (re-seeding never undoes admin edits). Storefront sections hide when their list is empty.
+- Product reviews: customers post to `shop.reviews.store` (throttled + honeypot); reviews start `pending`, and only `approved` ones are shown or counted. `products.rating` caches the average of approved reviews (`Product::refreshRating()`, run by `ProductReview` model events and after admin product saves); with none, it falls back to the admin's `initial_rating` ("Starting rating"). `reviews_count` is cached alongside. Moderation: Catalogue → Products → Reviews (`manage customers`, badge `pending_reviews`). `ShopSeeder` sets `initial_rating`, never `rating`.
+- Admin-editable links (e.g. About "Read More") accept a site path (`/team`) or an `http(s)://` address (`regex:#^(/(?!/)|https?://)#`); render with `PillButton :external="isExternal(link)"` so outside links open as plain links in a new tab.
 - Page sections (Content → Pages, `PageContentController`, permission `manage content`): `page_<name>` groups are sent to their page as the `content` prop via `Site::page('<name>')` and read in sections with `usePageContent()`; `block_<name>` groups (newsletter, instagram, promo) are shared and read with `useBlock('<name>')`. Headings use `*pink words*` and new lines; render them with `SectionHeading :text` or `emphasize()` from `Composables/pageContent.js` (it escapes everything first — never `v-html` admin text any other way). Multi-paragraph text splits on empty lines (`paragraphs()`), `:badge`/`:offer` placeholders use `fill()`. Each page group has `meta_description`, which `app.blade.php` prefers over the SEO default. Settings and Pages share `SavesSiteContent` and `SettingsGroupForm` (`action` prop).
 
 ### Current progress (update as pages land)

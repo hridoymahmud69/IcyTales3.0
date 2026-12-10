@@ -89,6 +89,7 @@ class ProductController extends Controller
                 'image' => $this->uploads->store($request->file('image'), self::FOLDER),
             ]);
             $this->addGallery($product, $request->file('gallery', []));
+            $product->refreshRating();
 
             return $product;
         });
@@ -107,7 +108,7 @@ class ProductController extends Controller
                 ...$product->only([
                     'id', 'name', 'slug', 'short_description', 'description', 'price', 'compare_at_price',
                     'discount_percent', 'image', 'card_color', 'colors', 'sizes', 'rating',
-                    'is_featured', 'is_best_seller', 'is_active', 'sort_order',
+                    'initial_rating', 'reviews_count', 'is_featured', 'is_best_seller', 'is_active', 'sort_order',
                 ]),
                 'category' => $product->category?->only(['id', 'name']),
                 'images' => $product->images()->get(['id', 'path']),
@@ -129,7 +130,7 @@ class ProductController extends Controller
                 ...$product->only([
                     'id', 'category_id', 'name', 'slug', 'short_description', 'description', 'price',
                     'compare_at_price', 'discount_percent', 'image', 'card_color', 'colors', 'sizes',
-                    'is_featured', 'is_best_seller', 'is_active',
+                    'is_featured', 'is_best_seller', 'is_active', 'initial_rating', 'reviews_count',
                 ]),
                 'images' => $product->images()->get(['id', 'path']),
             ],
@@ -147,6 +148,7 @@ class ProductController extends Controller
                 'image' => $this->uploads->replace($product->image, $request->file('image'), self::FOLDER),
             ]);
             $this->addGallery($product, $request->file('gallery', []));
+            $product->refreshRating();
         });
 
         return to_route('super_admin.products.show', $product)->with('success', __('Product updated.'));

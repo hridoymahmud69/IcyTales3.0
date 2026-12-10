@@ -63,6 +63,7 @@ class ProductRequest extends FormRequest
             'is_featured' => ['boolean'],
             'is_best_seller' => ['boolean'],
             'is_active' => ['boolean'],
+            'initial_rating' => ['nullable', 'numeric', 'between:0,5'],
             'gallery' => ['nullable', 'array', 'max:10'],
             'gallery.*' => ImageUploadService::rules(),
         ];
@@ -91,6 +92,11 @@ class ProductRequest extends FormRequest
     public function productData(): array
     {
         $data = $this->safe()->except(['image', 'gallery']);
+
+        // Empty starting rating: keep the current one (new products default to 0).
+        if (($data['initial_rating'] ?? null) === null) {
+            unset($data['initial_rating']);
+        }
 
         // Only the keys the storefront reads.
         $data['colors'] = array_map(

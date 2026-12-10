@@ -4,8 +4,10 @@ namespace App\Http\Middleware;
 
 use App\Models\ContactMessage;
 use App\Models\Coupon;
+use App\Models\ProductReview;
 use App\Services\CartService;
 use App\Services\SiteContentService;
+use App\Services\WishlistService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -61,6 +63,8 @@ class HandleInertiaRequests extends Middleware
                 'location' => $request->url(),
             ],
             'cart_count' => fn () => app(CartService::class)->count(),
+            // Product ids on the session wishlist: hearts show their state, the header its count.
+            'wishlist_ids' => fn () => app(WishlistService::class)->ids(),
             // Admin-editable global content (config/site_content.php groups marked 'shared').
             'site' => fn () => [
                 ...app(SiteContentService::class)->shared(),
@@ -69,7 +73,10 @@ class HandleInertiaRequests extends Middleware
             ],
             // Sidebar badge counts, only for admins who may open those screens.
             'admin_counts' => fn () => $isAdminRequest && $adminUser?->checkPermissionTo('manage customers', 'admin')
-                ? ['unread_messages' => ContactMessage::unread()->count()]
+                ? [
+                    'unread_messages' => ContactMessage::unread()->count(),
+                    'pending_reviews' => ProductReview::pending()->count(),
+                ]
                 : null,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

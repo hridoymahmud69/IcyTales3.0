@@ -1,8 +1,9 @@
 <script setup>
 import { useSiteLinks } from '@/Composables/useSiteLinks';
+import { useWishlist } from '@/Composables/useWishlist';
 import { Link } from '@inertiajs/vue3';
 import { Heart, Star } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps({
     product: { type: Object, required: true },
@@ -12,7 +13,8 @@ const props = defineProps({
 
 const emit = defineEmits(['add-to-cart']);
 
-const wished = ref(false);
+const wishlist = useWishlist();
+const wished = computed(() => wishlist.has(props.product));
 
 const price = (value) => `$${Number(value).toFixed(2)}`;
 
@@ -56,7 +58,7 @@ const productUrl = computed(() =>
                     wished ? 'Remove from wishlist' : 'Add to wishlist'
                 "
                 :aria-pressed="wished"
-                @click="wished = !wished"
+                @click="wishlist.toggle(product)"
             >
                 <Heart
                     class="size-[18px]"
