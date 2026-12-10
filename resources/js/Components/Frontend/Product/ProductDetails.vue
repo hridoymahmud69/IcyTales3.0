@@ -3,8 +3,9 @@ import PillButton from '@/Components/Frontend/PillButton.vue';
 import QuantityStepper from '@/Components/Frontend/QuantityStepper.vue';
 import { money } from '@/Composables/money';
 import { useCart } from '@/Composables/useCart';
+import { useWishlist } from '@/Composables/useWishlist';
 import { usePage } from '@inertiajs/vue3';
-import { ArrowLeftRight, Heart, Star } from 'lucide-vue-next';
+import { Heart, Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps({
@@ -18,7 +19,8 @@ const color = ref(null);
 const size = ref(null);
 const quantity = ref(1);
 const processing = ref(false);
-const wished = ref(false);
+const wishlist = useWishlist();
+const wished = computed(() => wishlist.has(props.product));
 
 // Reset the choices when navigating to another product.
 watch(
@@ -166,7 +168,7 @@ const optionLabel = 'text-icy-ink text-[17px] leading-5 font-bold';
                 type="button"
                 class="hover:text-icy-pink flex cursor-pointer items-center gap-2 transition-colors"
                 :aria-pressed="wished"
-                @click="wished = !wished"
+                @click="wishlist.toggle(product)"
             >
                 <Heart
                     class="size-4"
@@ -174,13 +176,6 @@ const optionLabel = 'text-icy-ink text-[17px] leading-5 font-bold';
                     :stroke-width="2"
                 />
                 {{ wished ? 'Added to wishlist' : 'Add to wishlist' }}
-            </button>
-            <button
-                type="button"
-                class="hover:text-icy-pink flex cursor-pointer items-center gap-2 transition-colors"
-            >
-                <ArrowLeftRight class="size-4" :stroke-width="2" />
-                Compare
             </button>
         </div>
     </div>

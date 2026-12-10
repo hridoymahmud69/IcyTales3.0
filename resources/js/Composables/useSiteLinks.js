@@ -21,6 +21,7 @@ export const primaryNav = [
             { label: 'Reviews', route: 'reviews' },
             { label: 'Shop', route: 'shop.index' },
             { label: 'Cart', route: 'cart.index' },
+            { label: 'Wishlist', route: 'wishlist.index' },
             { label: 'Checkout', route: 'checkout.index' },
             { label: 'Contact Us', route: 'contact' },
             { label: 'Privacy Policy', route: 'privacy' },
@@ -39,7 +40,7 @@ export const footerNav = [
         { label: 'Shop', route: 'shop.index' },
     ],
     [
-        { label: 'Prodects', route: 'shop.index' },
+        { label: 'Products', route: 'shop.index' },
         { label: 'Blog', route: 'blog' },
         { label: 'Contact', route: 'contact' },
     ],

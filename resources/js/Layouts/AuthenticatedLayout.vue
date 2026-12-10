@@ -117,6 +117,7 @@ const groups = [
                         title: 'Reviews',
                         route: 'super_admin.reviews.index',
                         permission: 'manage customers',
+                        badge: 'pending_reviews',
                     },
                 ],
             },

@@ -1,6 +1,10 @@
 <script setup>
 import PillButton from '@/Components/Frontend/PillButton.vue';
-import { emphasize, usePageContent } from '@/Composables/pageContent';
+import {
+    emphasize,
+    isExternal,
+    usePageContent,
+} from '@/Composables/pageContent';
 
 const content = usePageContent();
 </script>
@@ -54,10 +58,12 @@ const content = usePageContent();
                     {{ content.mission_text }}
                 </p>
                 <PillButton
-                    href="#"
+                    v-if="content.mission_link"
+                    :href="content.mission_link"
+                    :external="isExternal(content.mission_link)"
                     class="mt-[42px] shadow-[0_3px_22px_3px_rgba(248,61,142,0.13)]"
                 >
-                    Read More
+                    {{ content.mission_button }}
                 </PillButton>
             </div>
         </div>

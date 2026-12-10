@@ -15,6 +15,7 @@ defineOptions({ layout: FrontendLayout });
 defineProps({
     product: { type: Object, required: true },
     related: { type: Array, required: true },
+    reviews: { type: Object, required: true },
 });
 
 const { addToCart } = useCart();
@@ -43,7 +44,11 @@ const { addToCart } = useCart();
                 <ProductDetails :product="product" class="lg:pt-2" />
             </div>
 
-            <ProductTabs :product="product" class="mt-16 xl:mt-[70px]" />
+            <ProductTabs
+                :product="product"
+                :reviews="reviews"
+                class="mt-16 xl:mt-[70px]"
+            />
         </div>
     </section>
 

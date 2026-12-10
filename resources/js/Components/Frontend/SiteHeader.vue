@@ -1,4 +1,5 @@
 <script setup>
+import HeaderSearch from '@/Components/Frontend/HeaderSearch.vue';
 import IcyLogo from '@/Components/Frontend/IcyLogo.vue';
 import PillButton from '@/Components/Frontend/PillButton.vue';
 import {
@@ -15,14 +16,16 @@ import {
     SheetTrigger,
 } from '@/Components/ui/sheet';
 import { primaryNav, useSiteLinks } from '@/Composables/useSiteLinks';
+import { useWishlist } from '@/Composables/useWishlist';
 import { Link, usePage } from '@inertiajs/vue3';
-import { ChevronDown, Menu } from 'lucide-vue-next';
+import { ChevronDown, Heart, Menu } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const page = usePage();
 const { href, isCurrent } = useSiteLinks();
 
 const cartCount = computed(() => page.props.cart_count ?? 0);
+const { count: wishlistCount } = useWishlist();
 </script>
 
 <template>
@@ -88,21 +91,22 @@ const cartCount = computed(() => page.props.cart_count ?? 0);
             </nav>
 
             <div class="ml-auto flex items-center xl:ml-[58px] 2xl:ml-[93px]">
-                <button
-                    type="button"
-                    class="hidden cursor-pointer sm:block"
-                    aria-label="Search"
+                <HeaderSearch />
+                <Link
+                    :href="href('wishlist.index')"
+                    class="text-icy-ink hover:text-icy-pink relative ml-6 block transition-colors sm:ml-8"
+                    :aria-label="`Wishlist (${wishlistCount} items)`"
                 >
-                    <img
-                        src="/assets/frontend/common/search.png"
-                        alt=""
-                        width="20"
-                        height="20"
-                    />
-                </button>
+                    <Heart class="size-[21px]" :stroke-width="2" />
+                    <span
+                        class="bg-icy-purple absolute -right-1.5 -bottom-1 flex size-[13px] items-center justify-center rounded-full text-[7px] leading-none text-white"
+                    >
+                        {{ wishlistCount }}
+                    </span>
+                </Link>
                 <Link
                     :href="href('cart.index')"
-                    class="relative ml-8 block"
+                    class="relative ml-6 block sm:ml-8"
                     :aria-label="`Cart (${cartCount} items)`"
                 >
                     <img

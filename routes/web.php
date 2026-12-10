@@ -6,8 +6,10 @@ use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\NewsletterController;
 use App\Http\Controllers\Frontend\PageController;
+use App\Http\Controllers\Frontend\ProductReviewController;
 use App\Http\Controllers\Frontend\ShopController;
 use App\Http\Controllers\Frontend\SpecialOffersController;
+use App\Http\Controllers\Frontend\WishlistController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -54,6 +56,8 @@ Route::post('/contact', [ContactController::class, 'store'])
 
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop/{product:slug}', [ShopController::class, 'show'])->name('shop.show');
+Route::post('/shop/{product:slug}/reviews', [ProductReviewController::class, 'store'])
+    ->middleware(['throttle:storefront-forms', 'honeypot'])->name('shop.reviews.store');
 
 Route::controller(CartController::class)->prefix('cart')->name('cart.')->group(function () {
     Route::get('/', 'index')->name('index');
@@ -64,6 +68,12 @@ Route::controller(CartController::class)->prefix('cart')->name('cart.')->group(f
     Route::delete('/coupon', 'removeCoupon')->name('coupon.remove');
     Route::patch('/{line}', 'update')->name('update')->where('line', '[a-z0-9-]+');
     Route::delete('/{line}', 'destroy')->name('remove')->where('line', '[a-z0-9-]+');
+});
+
+Route::controller(WishlistController::class)->prefix('wishlist')->name('wishlist.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'toggle')->name('toggle');
+    Route::post('/move-to-cart', 'moveToCart')->name('move');
 });
 
 Route::controller(CheckoutController::class)->prefix('checkout')->name('checkout.')->group(function () {

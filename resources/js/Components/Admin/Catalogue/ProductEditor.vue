@@ -44,6 +44,7 @@ const form = useForm({
     is_featured: props.product?.is_featured ?? false,
     is_best_seller: props.product?.is_best_seller ?? false,
     is_active: props.product?.is_active ?? true,
+    initial_rating: props.product ? Number(props.product.initial_rating) : 5,
     gallery: [],
 });
 
@@ -244,6 +245,37 @@ const selectClass =
                         class="mt-2"
                     />
                 </div>
+            </div>
+        </section>
+
+        <!-- Rating -->
+        <section class="space-y-6">
+            <h3 class="text-lg font-semibold">Rating</h3>
+            <div class="grid gap-6 sm:grid-cols-3">
+                <div>
+                    <Label for="initial_rating">Starting rating</Label>
+                    <Input
+                        id="initial_rating"
+                        v-model="form.initial_rating"
+                        type="number"
+                        min="0"
+                        max="5"
+                        step="0.1"
+                        class="mt-2"
+                    />
+                    <InputError
+                        :message="form.errors.initial_rating"
+                        class="mt-2"
+                    />
+                </div>
+                <p class="text-sm text-gray-500 sm:col-span-2 sm:pt-7">
+                    Shown until the product has approved customer reviews; after
+                    that the stars are the average of those reviews.
+                    <template v-if="product?.reviews_count">
+                        This product has {{ product.reviews_count }} approved
+                        review{{ product.reviews_count === 1 ? '' : 's' }}.
+                    </template>
+                </p>
             </div>
         </section>
 

@@ -125,6 +125,13 @@ const paragraphs = computed(() =>
                     </DetailItem>
                     <DetailItem label="Rating">
                         {{ Number(product.rating).toFixed(1) }} / 5
+                        <span class="text-gray-500">
+                            ({{
+                                product.reviews_count
+                                    ? `${product.reviews_count} approved review${product.reviews_count === 1 ? '' : 's'}`
+                                    : 'starting rating, no reviews yet'
+                            }})
+                        </span>
                     </DetailItem>
                 </dl>
             </div>

@@ -45,6 +45,9 @@ export const fill = (text, values) =>
         key in values ? String(values[key]) : match,
     );
 
+/** Admin links are site paths ("/team") or full https:// addresses (opened as plain links). */
+export const isExternal = (link) => /^https?:\/\//i.test(String(link ?? ''));
+
 /** The current page's `content` prop (group page_<name>). */
 export function usePageContent() {
     const page = usePage();

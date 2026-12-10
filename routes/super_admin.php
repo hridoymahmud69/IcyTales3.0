@@ -11,6 +11,7 @@ use App\Http\Controllers\SuperAdmin\NewsletterSubscriberController;
 use App\Http\Controllers\SuperAdmin\OrderController;
 use App\Http\Controllers\SuperAdmin\PageContentController;
 use App\Http\Controllers\SuperAdmin\ProductController;
+use App\Http\Controllers\SuperAdmin\ProductReviewController;
 use App\Http\Controllers\SuperAdmin\SettingController;
 use App\Http\Controllers\SuperAdmin\TeamMemberController;
 use App\Http\Controllers\SuperAdmin\TestimonialController;
@@ -62,6 +63,8 @@ Route::middleware(['auth:admin', 'role:super admin|admin'])->name('super_admin.'
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
     Route::resource('messages', ContactMessageController::class)->only(['index', 'show', 'destroy']);
     Route::patch('/messages/{message}/unread', [ContactMessageController::class, 'markUnread'])->name('messages.unread');
+    Route::resource('reviews', ProductReviewController::class)->only(['index', 'show', 'destroy']);
+    Route::patch('/reviews/{review}/status', [ProductReviewController::class, 'updateStatus'])->name('reviews.status');
     // Before the resource so "export" is not taken for a subscriber id.
     Route::get('/subscribers/export', [NewsletterSubscriberController::class, 'export'])->name('subscribers.export');
     Route::resource('subscribers', NewsletterSubscriberController::class)->only(['index', 'show', 'destroy']);
