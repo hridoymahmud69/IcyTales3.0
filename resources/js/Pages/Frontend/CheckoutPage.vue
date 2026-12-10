@@ -11,8 +11,11 @@ import { ArrowLeft } from 'lucide-vue-next';
 
 defineOptions({ layout: FrontendLayout });
 
-defineProps({
+const props = defineProps({
     cart: { type: Object, required: true },
+    // Site settings > Store
+    defaultCountry: { type: String, default: 'Australia' },
+    codInstructions: { type: String, default: '' },
 });
 
 const { href } = useSiteLinks();
@@ -26,7 +29,7 @@ const form = useForm({
     city: '',
     state: '',
     postcode: '',
-    country: 'Australia',
+    country: props.defaultCountry,
     notes: '',
     payment_method: 'cod',
     website: '', // honeypot
@@ -205,10 +208,9 @@ const labelClass = 'text-icy-body block text-[16px] leading-4 font-medium';
                                 class="text-icy-ink block text-[16px] font-semibold"
                                 >Cash on Delivery</span
                             >
-                            <span class="text-icy-body text-[14px] leading-6"
-                                >Pay with cash or card when your order
-                                arrives.</span
-                            >
+                            <span class="text-icy-body text-[14px] leading-6">{{
+                                codInstructions
+                            }}</span>
                         </span>
                     </label>
                     <p

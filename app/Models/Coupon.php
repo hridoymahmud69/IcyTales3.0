@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Site;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -105,7 +106,16 @@ class Coupon extends Model
      */
     public static function promotion(): ?self
     {
-        $code = config('shop.promo_coupon');
+        return static::fromSetting('promo_coupon');
+    }
+
+    /**
+     * A coupon picked in Site settings > Store (promo_coupon, offer_coupon,
+     * newsletter_coupon), if it can be redeemed right now.
+     */
+    public static function fromSetting(string $key): ?self
+    {
+        $code = Site::get('store.'.$key);
 
         return $code ? static::findRedeemable($code) : null;
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,7 +29,10 @@ class PageController extends Controller
 
     public function faq(): Response
     {
-        return Inertia::render('Frontend/FaqPage');
+        return Inertia::render('Frontend/FaqPage', [
+            // "Limited Time Offer" section; hidden while its coupon cannot be used.
+            'offer' => Coupon::fromSetting('offer_coupon')?->toPromo(),
+        ]);
     }
 
     public function privacy(): Response

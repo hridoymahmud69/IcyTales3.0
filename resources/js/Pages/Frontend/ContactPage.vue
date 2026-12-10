@@ -3,13 +3,21 @@ import ContactForm from '@/Components/Frontend/Contact/ContactForm.vue';
 import ContactInfo from '@/Components/Frontend/Contact/ContactInfo.vue';
 import PageBanner from '@/Components/Frontend/PageBanner.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
+import { useSite } from '@/Composables/useSite';
 import FrontendLayout from '@/Layouts/FrontendLayout.vue';
 import { Head } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 defineOptions({ layout: FrontendLayout });
 
-const mapSrc =
-    'https://maps.google.com/maps?q=121%20King%20Street%2C%20Melbourne%20VIC%203000%2C%20Australia&z=15&output=embed';
+const { contact, shopName } = useSite();
+
+// Site settings > Contact > Map location; empty hides the map.
+const mapSrc = computed(() =>
+    contact.value.map_query
+        ? `https://maps.google.com/maps?q=${encodeURIComponent(contact.value.map_query)}&z=15&output=embed`
+        : null,
+);
 </script>
 
 <template>
@@ -34,8 +42,9 @@ const mapSrc =
     </section>
 
     <iframe
+        v-if="mapSrc"
         :src="mapSrc"
-        title="IcyTales location on Google Maps"
+        :title="`${shopName} location on Google Maps`"
         class="bg-icy-mist block h-[420px] w-full border-0 xl:h-[684px]"
         loading="lazy"
         referrerpolicy="no-referrer-when-downgrade"

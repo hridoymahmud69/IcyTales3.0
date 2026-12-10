@@ -1,5 +1,11 @@
 <script setup>
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
+import { useSite } from '@/Composables/useSite';
+import { computed } from 'vue';
+
+const { site } = useSite();
+// Posts link to the Instagram profile from Site settings; without one they are plain images.
+const profile = computed(() => site.value.social?.instagram || null);
 
 const posts = [1, 2, 3, 4, 5].map(
     (n) => `/assets/frontend/common/instagram-${n}.jpg`,
@@ -35,10 +41,13 @@ const posts = [1, 2, 3, 4, 5].map(
                         :key="src"
                         :class="i === 4 ? 'hidden sm:block' : ''"
                     >
-                        <a
-                            href="#"
+                        <component
+                            :is="profile ? 'a' : 'div'"
+                            :href="profile"
+                            :target="profile ? '_blank' : null"
+                            :rel="profile ? 'noopener noreferrer' : null"
                             class="group block aspect-[263/326] overflow-hidden rounded-[22px] bg-black"
-                            aria-label="View on Instagram"
+                            :aria-label="profile ? 'View on Instagram' : null"
                         >
                             <img
                                 :src="src"
@@ -46,7 +55,7 @@ const posts = [1, 2, 3, 4, 5].map(
                                 class="size-full rounded-[20px] object-cover transition-transform duration-500 group-hover:scale-105"
                                 loading="lazy"
                             />
-                        </a>
+                        </component>
                     </li>
                 </ul>
             </div>

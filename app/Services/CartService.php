@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Coupon;
 use App\Models\Product;
+use App\Support\Site;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -185,7 +186,7 @@ class CartService
         $subtotal = round($items->sum('line_total'), 2);
         $coupon = $this->coupon();
         $discount = $coupon ? $coupon->discountFor($subtotal) : 0.0;
-        $shipping = $items->isEmpty() ? 0.0 : (float) config('shop.shipping_flat');
+        $shipping = $items->isEmpty() ? 0.0 : (float) Site::get('store.shipping_flat', config('shop.shipping_flat'));
 
         return [
             'items' => $items,

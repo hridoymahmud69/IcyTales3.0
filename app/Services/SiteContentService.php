@@ -55,8 +55,18 @@ class SiteContentService
         return collect($this->fields($group))
             ->map(fn (array $field, string $key) => array_key_exists($key, $overrides)
                 ? $overrides[$key]
-                : ($field['default'] ?? null))
+                : static::defaultFor($field))
             ->all();
+    }
+
+    /**
+     * A field's default: its 'default', or the value of its 'config' key.
+     *
+     * @param  array<string, mixed>  $field
+     */
+    public static function defaultFor(array $field): mixed
+    {
+        return isset($field['config']) ? config($field['config']) : ($field['default'] ?? null);
     }
 
     public function get(string $group, string $key, mixed $default = null): mixed

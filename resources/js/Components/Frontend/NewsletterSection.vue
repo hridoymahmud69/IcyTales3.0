@@ -2,12 +2,14 @@
 import HoneypotField from '@/Components/Frontend/HoneypotField.vue';
 import PillButton from '@/Components/Frontend/PillButton.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
+import { useSite } from '@/Composables/useSite';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
 import { Link, useForm } from '@inertiajs/vue3';
 import { Check } from 'lucide-vue-next';
 import { CheckboxIndicator, CheckboxRoot } from 'radix-vue';
 
 const { href } = useSiteLinks();
+const { newsletterOffer } = useSite();
 
 const form = useForm({ email: '', agree: false, website: '' }); // website: honeypot
 
@@ -41,7 +43,11 @@ const submit = () =>
             />
 
             <SectionHeading
-                subtitle="Get 10% off your next order and stay updated with our latest offers."
+                :subtitle="
+                    newsletterOffer
+                        ? `Get ${newsletterOffer} off your next order and stay updated with our latest offers.`
+                        : 'Stay updated with our latest flavours and offers.'
+                "
                 subtitle-class="xl:mt-7"
             >
                 Sign up For <em>Exclusive Deals</em

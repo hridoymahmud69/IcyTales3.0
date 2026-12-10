@@ -2,6 +2,11 @@
 import PillButton from '@/Components/Frontend/PillButton.vue';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
 
+defineProps({
+    // { code, badge } of the FAQ offer coupon (Site settings > Store).
+    offer: { type: Object, required: true },
+});
+
 const { href } = useSiteLinks();
 </script>
 
@@ -59,8 +64,9 @@ const { href } = useSiteLinks();
                 <p
                     class="mt-8 text-[22px] leading-[30px] md:text-[30px] xl:mt-10"
                 >
-                    Get <span class="text-[#ffd800]">20% Off</span> All Vegan
-                    Ice Creams!
+                    Get
+                    <span class="text-[#ffd800]">{{ offer.badge }} Off</span>
+                    All Vegan Ice Creams!
                 </p>
                 <PillButton
                     :href="href('shop.index')"
@@ -70,7 +76,7 @@ const { href } = useSiteLinks();
                     Get This Deal
                 </PillButton>
                 <p class="mt-6 text-[16px] leading-4">
-                    Use code: VEGAN20 at checkout.
+                    Use code: {{ offer.code }} at checkout.
                 </p>
             </div>
         </div>

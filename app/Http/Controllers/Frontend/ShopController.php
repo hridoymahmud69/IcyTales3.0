@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\Site;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
@@ -24,7 +25,7 @@ class ShopController extends Controller
 
         $products = Product::active()
             ->filter($filters)
-            ->paginate(config('shop.per_page'), self::CARD_COLUMNS)
+            ->paginate((int) Site::get('store.per_page', config('shop.per_page')), self::CARD_COLUMNS)
             ->withQueryString();
 
         return Inertia::render('Frontend/ShopPage', [

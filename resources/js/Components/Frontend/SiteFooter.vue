@@ -1,23 +1,13 @@
 <script setup>
 import IcyLogo from '@/Components/Frontend/IcyLogo.vue';
+import { telHref, useSite } from '@/Composables/useSite';
 import { footerNav, useSiteLinks } from '@/Composables/useSiteLinks';
 import { Link } from '@inertiajs/vue3';
-import {
-    Facebook,
-    Instagram,
-    MailOpen,
-    MapPin,
-    Phone,
-    Twitter,
-} from 'lucide-vue-next';
+import { MailOpen, MapPin, Phone } from 'lucide-vue-next';
 
 const { href } = useSiteLinks();
-
-const socials = [
-    { label: 'Facebook', icon: Facebook, url: '#' },
-    { label: 'X (Twitter)', icon: Twitter, url: '#' },
-    { label: 'Instagram', icon: Instagram, url: '#' },
-];
+// Site settings: the footer shows the first phone number and email address.
+const { contact, socials, copyright, phones, emails } = useSite();
 </script>
 
 <template>
@@ -91,11 +81,11 @@ const socials = [
                             <p
                                 class="text-icy-lilac mt-2 max-w-[226px] text-[14px] leading-5"
                             >
-                                121 King Street Melbourne, 3000, Australia
+                                {{ contact.address }}
                             </p>
                         </div>
                     </li>
-                    <li class="flex gap-[22px]">
+                    <li v-if="emails.length" class="flex gap-[22px]">
                         <span
                             class="flex size-[46px] shrink-0 items-center justify-center rounded-full bg-white/10 text-white"
                         >
@@ -108,10 +98,10 @@ const socials = [
                                 Email:
                             </p>
                             <a
-                                href="mailto:info@example.com"
-                                class="text-icy-lilac mt-2 block text-[14px] leading-5 hover:text-white"
+                                :href="`mailto:${emails[0]}`"
+                                class="text-icy-lilac mt-2 block text-[14px] leading-5 break-all hover:text-white"
                             >
-                                info@example.com
+                                {{ emails[0] }}
                             </a>
                         </div>
                     </li>
@@ -119,29 +109,38 @@ const socials = [
 
                 <!-- Phone & socials -->
                 <div>
-                    <div class="flex items-center gap-[18px]">
+                    <div
+                        v-if="phones.length"
+                        class="flex items-center gap-[18px]"
+                    >
                         <Phone
                             class="size-[30px] shrink-0 fill-white text-white"
                             :stroke-width="0"
                         />
                         <div>
                             <a
-                                href="tel:+123456780123"
+                                :href="telHref(phones[0])"
                                 class="block text-[20px] leading-5 font-bold text-white"
                             >
-                                +123456780123
+                                {{ phones[0] }}
                             </a>
                             <p
+                                v-if="contact.phone_note"
                                 class="text-icy-lilac mt-1.5 text-[14px] leading-5"
                             >
-                                Got Questions? Call us 24/7
+                                {{ contact.phone_note }}
                             </p>
                         </div>
                     </div>
-                    <ul class="mt-[30px] flex gap-[15px]">
-                        <li v-for="social in socials" :key="social.label">
+                    <ul
+                        v-if="socials.length"
+                        class="mt-[30px] flex flex-wrap gap-[15px]"
+                    >
+                        <li v-for="social in socials" :key="social.key">
                             <a
                                 :href="social.url"
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 class="hover:bg-icy-pink flex size-[46px] items-center justify-center rounded-full bg-white/10 text-white transition-colors"
                                 :aria-label="social.label"
                             >
@@ -156,10 +155,12 @@ const socials = [
                 </div>
             </div>
 
-            <div class="border-t border-white/15 py-[18px] text-center">
-                <p class="text-icy-lilac text-[12px] leading-3">
-                    Copyright © {{ new Date().getFullYear() }} BlackRise Themes
-                    Inc All rights reserved.
+            <div
+                v-if="copyright"
+                class="border-t border-white/15 py-[18px] text-center"
+            >
+                <p class="text-icy-lilac text-[12px] leading-4">
+                    {{ copyright }}
                 </p>
             </div>
         </div>

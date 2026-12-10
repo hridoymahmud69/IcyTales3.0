@@ -37,10 +37,9 @@ describe('admin access', function () {
     it('flashes the success message the layout turns into a toast', function () {
         actingAsAdmin(['manage setting']);
 
-        $this->from(route('super_admin.settings.index'))
-            ->post(route('super_admin.settings.update'), ['title' => 'IcyTales'])
-            ->assertRedirect(route('super_admin.settings.index'))
-            ->assertSessionHas('success');
+        $this->post(route('super_admin.settings.update', 'social'), ['facebook' => 'https://facebook.com/icytales'])
+            ->assertRedirect(route('super_admin.settings.index', ['tab' => 'social']))
+            ->assertSessionHas('success', 'Social links settings saved.');
     });
 });
 
