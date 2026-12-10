@@ -102,7 +102,8 @@ class OrderController extends Controller
 
         $order->update(['status' => $request->validated('status')]);
 
-        $emailed = $order->wasChanged('status') && $request->boolean('notify_customer');
+        // The customer hears about every real change (choosing the same status sends nothing).
+        $emailed = $order->wasChanged('status');
         if ($emailed) {
             Notification::route('mail', $order->email)->notify(new OrderStatusChanged($order));
         }

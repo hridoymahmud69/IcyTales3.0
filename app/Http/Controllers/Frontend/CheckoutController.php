@@ -7,6 +7,7 @@ use App\Http\Requests\Frontend\CheckoutRequest;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Notifications\NewOrderPlaced;
+use App\Notifications\OrderConfirmation;
 use App\Services\CartService;
 use App\Support\AdminRecipients;
 use App\Support\Site;
@@ -94,6 +95,7 @@ class CheckoutController extends Controller
         session()->put('last_order_number', $order->number);
 
         Notification::send(AdminRecipients::withPermission('manage orders'), new NewOrderPlaced($order));
+        Notification::route('mail', $order->email)->notify(new OrderConfirmation($order));
 
         return to_route('checkout.thank-you');
     }

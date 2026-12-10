@@ -22,7 +22,7 @@ const props = defineProps({
     statuses: { type: Object, required: true },
 });
 
-const form = useForm({ status: props.order.status, notify_customer: true });
+const form = useForm({ status: props.order.status });
 
 const updateStatus = () => {
     form.patch(route('super_admin.orders.status', props.order.id), {
@@ -77,14 +77,12 @@ const payment = { cod: 'Cash on delivery' };
                     :disabled="form.processing || form.status === order.status"
                     >Update status</Button
                 >
-                <label class="flex h-10 items-center gap-2 text-sm">
-                    <input
-                        v-model="form.notify_customer"
-                        type="checkbox"
-                        class="size-4"
-                    />
-                    Email the customer ({{ order.email }})
-                </label>
+                <p
+                    class="flex h-10 items-center text-sm text-gray-600 dark:text-gray-400"
+                >
+                    The customer ({{ order.email }}) is emailed when the status
+                    changes.
+                </p>
                 <InputError :message="form.errors.status" class="w-full" />
             </form>
 
