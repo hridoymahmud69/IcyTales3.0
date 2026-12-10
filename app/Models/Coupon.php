@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Money;
 use App\Support\Site;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -63,7 +64,7 @@ class Coupon extends Model
      */
     public function usesCount(): int
     {
-        return $this->orders()->countsTowardsRevenue()->count();
+        return $this->orders()->notCancelled()->count();
     }
 
     public function isUsedUp(?int $uses = null): bool
@@ -77,7 +78,7 @@ class Coupon extends Model
     public function alreadyUsedBy(string $email): bool
     {
         return $this->once_per_customer
-            && $this->orders()->countsTowardsRevenue()->where('email', $email)->exists();
+            && $this->orders()->notCancelled()->where('email', $email)->exists();
     }
 
     public function meetsMinimum(float $subtotal): bool
@@ -121,13 +122,13 @@ class Coupon extends Model
     }
 
     /**
-     * Short amount for badges and headlines: "15%" or "$5".
+     * Short amount for badges and headlines: "15%" or "৳50".
      */
     public function badge(): string
     {
         $value = rtrim(rtrim(number_format((float) $this->value, 2), '0'), '.');
 
-        return $this->type === self::TYPE_FIXED ? '$'.$value : $value.'%';
+        return $this->type === self::TYPE_FIXED ? Money::symbol().$value : $value.'%';
     }
 
     /**

@@ -2,11 +2,11 @@
 import InputError from '@/Components/InputError.vue';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
-import { amount } from '@/Composables/money';
+import { amount, CURRENCY_SYMBOL } from '@/Composables/money';
 import { ref, watch } from 'vue';
 
 /**
- * Price field with a "$" prefix. v-model is a number, or null when the field is
+ * Price field with the shop's currency prefix (৳). v-model is a number, or null when the field is
  * empty and `nullable` (e.g. compare_at_price); otherwise an empty field is 0.
  */
 const props = defineProps({
@@ -56,7 +56,7 @@ const tidy = () => {
             <span
                 class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-gray-500"
                 aria-hidden="true"
-                >$</span
+                >{{ CURRENCY_SYMBOL }}</span
             >
             <Input
                 :id="id"

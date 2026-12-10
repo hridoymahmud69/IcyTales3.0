@@ -205,12 +205,31 @@ return [
                     'default' => 'Australia',
                     'rules' => ['required', 'string', 'max:100'],
                 ],
+                'cod_enabled' => [
+                    'type' => 'boolean',
+                    'label' => 'Offer cash on delivery',
+                    'default' => true,
+                    'help' => 'If no other payment method is available, cash on delivery is offered anyway.',
+                ],
                 'cod_instructions' => [
                     'type' => 'textarea',
                     'label' => 'Cash on delivery note',
                     'default' => 'Pay with cash or card when your order arrives.',
                     'rules' => ['required', 'string', 'max:300'],
                     'help' => 'Shown under "Cash on Delivery" at checkout.',
+                ],
+                'online_payment_enabled' => [
+                    'type' => 'boolean',
+                    'label' => 'Offer online payment (SSLCommerz)',
+                    'default' => true,
+                    'help' => 'Cards, mobile banking and net banking. Needs SSLCOMMERZ_STORE_ID and SSLCOMMERZ_STORE_PASSWORD in the .env file on the server.',
+                ],
+                'online_payment_instructions' => [
+                    'type' => 'textarea',
+                    'label' => 'Online payment note',
+                    'default' => 'Pay securely with a card, bKash, Nagad, Rocket or net banking. You will be taken to SSLCommerz to finish your payment.',
+                    'rules' => ['required', 'string', 'max:300'],
+                    'help' => 'Shown under "Pay Online" at checkout.',
                 ],
                 'promo_coupon' => [
                     'type' => 'coupon',
@@ -486,7 +505,7 @@ return [
             'shared' => true,
             'fields' => [
                 'heading' => ['type' => 'textarea', 'label' => 'Heading', 'default' => "Summer\nSpecial!", 'rules' => ['required', 'string', 'max:80'], 'help' => 'A new line is a line break.'],
-                'text' => ['type' => 'text', 'label' => 'Text', 'default' => 'Get :badge Off Your Whole Summer Order!', 'rules' => ['required', 'string', 'max:120'], 'help' => ':badge is the coupon amount (e.g. 15% or $5).'],
+                'text' => ['type' => 'text', 'label' => 'Text', 'default' => 'Get :badge Off Your Whole Summer Order!', 'rules' => ['required', 'string', 'max:120'], 'help' => ':badge is the coupon amount (e.g. 15% or ৳50).'],
                 'button' => ['type' => 'text', 'label' => 'Button', 'default' => 'Get This Deal', 'rules' => ['required', 'string', 'max:40']],
             ],
         ],

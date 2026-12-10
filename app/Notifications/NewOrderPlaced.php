@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Order;
+use App\Support\Money;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -30,16 +31,16 @@ class NewOrderPlaced extends Notification implements ShouldQueue
         $order = $this->order->loadMissing('items');
 
         $mail = (new MailMessage)
-            ->subject("New order {$order->number}: $".number_format((float) $order->total, 2))
+            ->subject("New order {$order->number}: ".Money::format($order->total))
             ->greeting('New order received')
-            ->line("{$order->customerName()} ({$order->email}) placed order **{$order->number}**, cash on delivery.");
+            ->line("{$order->customerName()} ({$order->email}) placed order **{$order->number}**, ".($order->isPaid() ? 'paid online (SSLCommerz).' : 'cash on delivery.'));
 
         foreach ($order->items as $item) {
-            $mail->line("- {$item->quantity} × {$item->product_name}: $".number_format((float) $item->line_total, 2));
+            $mail->line("- {$item->quantity} × {$item->product_name}: ".Money::format($item->line_total));
         }
 
         return $mail
-            ->line('**Total: $'.number_format((float) $order->total, 2).'**'.($order->coupon_code ? " (coupon {$order->coupon_code})" : ''))
+            ->line('**Total: '.Money::format($order->total).'**'.($order->coupon_code ? " (coupon {$order->coupon_code})" : ''))
             ->line("Deliver to: {$order->address}, {$order->city} {$order->postcode}, {$order->country}")
             ->action('Open the order', route('super_admin.orders.show', $order));
     }

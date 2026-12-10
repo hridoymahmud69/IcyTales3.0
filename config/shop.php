@@ -8,7 +8,12 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    // Flat shipping fee added to every non-empty order (the design shows $20.00).
+    // Currency of every price, cart, order and online payment (SSLCommerz settles in BDT).
+    // The storefront's money() helper (resources/js/Composables/money.js) uses the same symbol.
+    'currency' => 'BDT',
+    'currency_symbol' => '৳',
+
+    // Flat shipping fee added to every non-empty order (the design shows 20.00).
     'shipping_flat' => (float) env('SHOP_SHIPPING_FLAT', 20),
 
     // Products per page on the shop listing.

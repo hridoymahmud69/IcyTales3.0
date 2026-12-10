@@ -13,13 +13,18 @@ import {
     TableRow,
 } from '@/Components/ui/table';
 import { money } from '@/Composables/money';
-import { orderStatusTones } from '@/Composables/orderStatus';
+import {
+    orderStatusTones,
+    paymentStatusTones,
+} from '@/Composables/orderStatus';
 import { Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Mail, Phone } from 'lucide-vue-next';
 
 const props = defineProps({
     order: { type: Object, required: true },
     statuses: { type: Object, required: true },
+    paymentMethods: { type: Object, default: () => ({}) },
+    paymentStatuses: { type: Object, default: () => ({}) },
 });
 
 const form = useForm({ status: props.order.status });
@@ -30,7 +35,15 @@ const updateStatus = () => {
     });
 };
 
-const payment = { cod: 'Cash on delivery' };
+// Gateway references worth showing (payment_details holds the validation response).
+const gatewayFields = {
+    bank_tran_id: 'Bank transaction',
+    val_id: 'Validation ID',
+    card_type: 'Paid with',
+    card_no: 'Card / account',
+    store_amount: 'Store receives',
+    risk_title: 'Risk',
+};
 </script>
 
 <template>
@@ -246,10 +259,40 @@ const payment = { cod: 'Cash on delivery' };
                                 {{ order.country }}
                             </address>
                         </DetailItem>
-                        <DetailItem label="Payment">{{
-                            payment[order.payment_method] ??
-                            order.payment_method
+                        <DetailItem label="Payment">
+                            {{
+                                paymentMethods[order.payment_method] ??
+                                order.payment_method
+                            }}
+                            <StatusBadge
+                                :tone="paymentStatusTones[order.payment_status]"
+                                class="ml-2"
+                                >{{
+                                    paymentStatuses[order.payment_status] ??
+                                    order.payment_status
+                                }}</StatusBadge
+                            >
+                        </DetailItem>
+                        <DetailItem
+                            v-if="order.transaction_id"
+                            label="Transaction ID"
+                            ><span class="font-mono text-sm">{{
+                                order.transaction_id
+                            }}</span></DetailItem
+                        >
+                        <DetailItem v-if="order.paid_at" label="Paid">{{
+                            order.paid_at
                         }}</DetailItem>
+                        <template
+                            v-for="(label, key) in gatewayFields"
+                            :key="key"
+                        >
+                            <DetailItem
+                                v-if="order.payment_details?.[key]"
+                                :label="label"
+                                >{{ order.payment_details[key] }}</DetailItem
+                            >
+                        </template>
                         <DetailItem label="Order notes">
                             <p
                                 v-if="order.notes"

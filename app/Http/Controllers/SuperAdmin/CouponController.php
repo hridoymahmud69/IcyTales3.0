@@ -27,7 +27,7 @@ class CouponController extends Controller
         $query = Coupon::query()
             ->select('coupons.*')
             // Orders keep the code as a snapshot, so usage survives edits to the coupon.
-            ->addSelect(['uses' => Order::selectRaw('count(*)')->whereColumn('orders.coupon_code', 'coupons.code')->countsTowardsRevenue()])
+            ->addSelect(['uses' => Order::selectRaw('count(*)')->whereColumn('orders.coupon_code', 'coupons.code')->notCancelled()])
             ->when($filters['search'], fn (Builder $q, string $term) => $q->where('code', 'like', '%'.strtoupper($term).'%'));
 
         $coupons = $this->applySort($query, $filters, fn (Builder $q) => $q->latest('id'))

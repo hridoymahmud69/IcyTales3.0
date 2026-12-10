@@ -47,7 +47,7 @@ it('lists coupons with their status and how often orders used them', function ()
             ->where('coupons.data.1.uses', 1)
             ->where('coupons.data.2.status', 'inactive')
             ->where('coupons.data.3.status', 'expired')
-            ->where('coupons.data.3.label', '$5 off')
+            ->where('coupons.data.3.label', '৳5 off')
         );
 });
 

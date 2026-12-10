@@ -19,7 +19,7 @@ class NewsletterWelcome extends Notification implements ShouldQueue
 
     /**
      * @param  ?string  $couponCode  welcome coupon (Site settings > Store), if one is set and usable
-     * @param  ?string  $couponBadge  its amount, e.g. "10%" or "$5"
+     * @param  ?string  $couponBadge  its amount, e.g. "10%" or "৳50"
      */
     public function __construct(
         public readonly string $unsubscribeUrl,

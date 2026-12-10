@@ -35,6 +35,16 @@ return [
         ],
     ],
 
+    // Online payments at checkout. Set the store credentials in .env only (never commit them).
+    'sslcommerz' => [
+        'store_id' => env('SSLCOMMERZ_STORE_ID'),
+        'store_password' => env('SSLCOMMERZ_STORE_PASSWORD'),
+        // true: sandbox.sslcommerz.com (test cards); false: the live gateway.
+        'sandbox' => (bool) env('SSLCOMMERZ_SANDBOX', true),
+        // Unpaid online orders are cancelled after this many minutes (frees their coupon).
+        'expire_after_minutes' => (int) env('SSLCOMMERZ_EXPIRE_MINUTES', 60),
+    ],
+
     'stripe' => [
         'key' => env('STRIPE_PUBLIC_KEY'),
         'currency' => 'EUR',
