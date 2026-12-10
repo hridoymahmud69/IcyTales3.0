@@ -53,10 +53,10 @@ class OrderController extends Controller
 
         $orders = $this->applySort($query, $filters, fn (Builder $q) => $q->latest('id'))
             ->withCount('items')
-            ->paginate($filters['per_page'], ['id', 'number', 'status', 'first_name', 'last_name', 'email', 'total', 'created_at'])
+            ->paginate($filters['per_page'], ['id', 'number', 'status', 'payment_status', 'first_name', 'last_name', 'email', 'total', 'created_at'])
             ->withQueryString()
             ->through(fn (Order $order) => [
-                ...$order->only(['id', 'number', 'status', 'email', 'total', 'items_count']),
+                ...$order->only(['id', 'number', 'status', 'payment_status', 'email', 'total', 'items_count']),
                 'customer' => $order->customerName(),
                 'placed_at' => $order->created_at?->format('M j, Y H:i'),
             ]);
@@ -66,6 +66,7 @@ class OrderController extends Controller
             'filters' => $filters,
             'summary' => $summary,
             'statuses' => Order::STATUSES,
+            'paymentStatuses' => Order::PAYMENT_STATUSES,
         ]);
     }
 
@@ -78,12 +79,13 @@ class OrderController extends Controller
         return Inertia::render('SuperAdmin/Order/Show', [
             'order' => [
                 ...$order->only([
-                    'id', 'number', 'status', 'payment_method', 'first_name', 'last_name', 'email', 'phone',
+                    'id', 'number', 'status', 'payment_method', 'payment_status', 'transaction_id', 'payment_details', 'first_name', 'last_name', 'email', 'phone',
                     'address', 'city', 'state', 'postcode', 'country', 'notes', 'coupon_code',
                     'subtotal', 'discount', 'shipping', 'total',
                 ]),
                 'customer' => $order->customerName(),
                 'placed_at' => $order->created_at?->format('M j, Y H:i'),
+                'paid_at' => $order->paid_at?->format('M j, Y H:i'),
                 'updated_at' => $order->updated_at?->format('M j, Y H:i'),
                 // Earlier orders from the same email, for context.
                 'previous_orders' => Order::where('email', $order->email)->whereKeyNot($order->id)->count(),
@@ -93,6 +95,8 @@ class OrderController extends Controller
                 ])),
             ],
             'statuses' => Order::STATUSES,
+            'paymentMethods' => Order::PAYMENT_METHODS,
+            'paymentStatuses' => Order::PAYMENT_STATUSES,
         ]);
     }
 

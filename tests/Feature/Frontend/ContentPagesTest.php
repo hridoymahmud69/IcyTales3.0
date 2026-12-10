@@ -72,7 +72,7 @@ it('drives the summer banner from the promoted coupon', function () {
     ]);
 
     $this->get(route('home'))->assertInertia(fn (Assert $page) => $page
-        ->where('promo.badge', '$5')
+        ->where('promo.badge', '৳5')
         ->where('promo.min_subtotal', '30.00')
         ->where('promo.ends_at', 'August 31, 2030')
     );

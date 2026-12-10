@@ -8,6 +8,7 @@ import { useSiteLinks } from '@/Composables/useSiteLinks';
 import FrontendLayout from '@/Layouts/FrontendLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 defineOptions({ layout: FrontendLayout });
 
@@ -16,23 +17,55 @@ const props = defineProps({
     // Site settings > Store
     defaultCountry: { type: String, default: 'Australia' },
     codInstructions: { type: String, default: '' },
+    onlineInstructions: { type: String, default: '' },
+    // 'cod' and/or 'sslcommerz'
+    paymentMethods: { type: Array, default: () => ['cod'] },
+    // Details from an online payment that did not go through
+    prefill: { type: Object, default: null },
 });
 
 const { href } = useSiteLinks();
 
+const prefill = (key, fallback = '') => props.prefill?.[key] ?? fallback;
+
 const form = useForm({
-    first_name: '',
-    last_name: '',
-    email: '',
-    phone: '',
-    address: '',
-    city: '',
-    state: '',
-    postcode: '',
-    country: props.defaultCountry,
-    notes: '',
-    payment_method: 'cod',
+    first_name: prefill('first_name'),
+    last_name: prefill('last_name'),
+    email: prefill('email'),
+    phone: prefill('phone'),
+    address: prefill('address'),
+    city: prefill('city'),
+    state: prefill('state'),
+    postcode: prefill('postcode'),
+    country: prefill('country', props.defaultCountry),
+    notes: prefill('notes'),
+    payment_method: props.paymentMethods[0],
     website: '', // honeypot
+});
+
+const methods = computed(() =>
+    [
+        {
+            value: 'cod',
+            label: 'Cash on Delivery',
+            note: props.codInstructions,
+        },
+        {
+            value: 'sslcommerz',
+            label: 'Pay Online',
+            note: props.onlineInstructions,
+        },
+    ].filter((method) => props.paymentMethods.includes(method.value)),
+);
+
+const submitLabel = computed(() => {
+    if (form.processing) {
+        return form.payment_method === 'sslcommerz'
+            ? 'Opening payment…'
+            : 'Placing order…';
+    }
+
+    return form.payment_method === 'sslcommerz' ? 'Pay Now' : 'Place Order';
 });
 
 const fields = [
@@ -194,22 +227,24 @@ const labelClass = 'text-icy-body block text-[16px] leading-4 font-medium';
                         Payment Method
                     </legend>
                     <label
+                        v-for="method in methods"
+                        :key="method.value"
                         class="border-icy-line has-checked:border-icy-pink mt-5 flex cursor-pointer items-start gap-4 rounded-[20px] border p-5 transition-colors"
                     >
                         <input
                             v-model="form.payment_method"
                             type="radio"
                             name="payment_method"
-                            value="cod"
+                            :value="method.value"
                             class="accent-icy-pink mt-1 size-4"
                         />
                         <span>
                             <span
                                 class="text-icy-ink block text-[16px] font-semibold"
-                                >Cash on Delivery</span
+                                >{{ method.label }}</span
                             >
                             <span class="text-icy-body text-[14px] leading-6">{{
-                                codInstructions
+                                method.note
                             }}</span>
                         </span>
                     </label>
@@ -248,7 +283,7 @@ const labelClass = 'text-icy-body block text-[16px] leading-4 font-medium';
                     class="h-12 w-full"
                     :disabled="form.processing"
                 >
-                    {{ form.processing ? 'Placing order…' : 'Place Order' }}
+                    {{ submitLabel }}
                 </PillButton>
             </OrderSummary>
         </form>

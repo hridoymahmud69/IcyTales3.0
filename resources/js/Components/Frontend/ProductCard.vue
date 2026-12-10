@@ -1,4 +1,5 @@
 <script setup>
+import { money as price } from '@/Composables/money';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
 import { useWishlist } from '@/Composables/useWishlist';
 import { Link } from '@inertiajs/vue3';
@@ -15,8 +16,6 @@ const emit = defineEmits(['add-to-cart']);
 
 const wishlist = useWishlist();
 const wished = computed(() => wishlist.has(props.product));
-
-const price = (value) => `$${Number(value).toFixed(2)}`;
 
 const { href } = useSiteLinks();
 const productUrl = computed(() =>

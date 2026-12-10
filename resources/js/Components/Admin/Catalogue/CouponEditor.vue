@@ -5,6 +5,7 @@ import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Switch } from '@/Components/ui/switch';
+import { CURRENCY_SYMBOL } from '@/Composables/money';
 import { Link, useForm } from '@inertiajs/vue3';
 
 /**
@@ -44,7 +45,7 @@ const submit = () => {
 
 const types = [
     { value: 'percent', label: 'Percentage of the order' },
-    { value: 'fixed', label: 'Fixed amount ($)' },
+    { value: 'fixed', label: `Fixed amount (${CURRENCY_SYMBOL})` },
 ];
 </script>
 

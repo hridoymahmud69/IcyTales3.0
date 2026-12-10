@@ -16,8 +16,8 @@ import { money } from '@/Composables/money';
 import { orderStatusTones } from '@/Composables/orderStatus';
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    Banknote,
     Clock,
-    DollarSign,
     Inbox,
     Mail,
     ShoppingBag,
@@ -62,7 +62,7 @@ const firstName = (page.props.auth.user?.name ?? '').split(' ')[0];
                         label="Revenue this month"
                         :value="money(sales.revenue_month)"
                         hint="Excludes cancelled orders"
-                        :icon="DollarSign"
+                        :icon="Banknote"
                     />
                     <StatCard
                         label="Waiting to be processed"

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Frontend;
 
 use App\Models\Coupon;
 use App\Services\CartService;
+use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -46,7 +47,7 @@ class ApplyCouponRequest extends FormRequest
                 if (! $coupon->meetsMinimum($subtotal)) {
                     $validator->errors()->add(
                         'code',
-                        'This coupon needs a subtotal of at least $'.number_format((float) $coupon->min_subtotal, 2).'.'
+                        'This coupon needs a subtotal of at least '.Money::format($coupon->min_subtotal).'.'
                     );
                 }
             },

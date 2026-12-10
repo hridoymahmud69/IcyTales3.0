@@ -1,5 +1,6 @@
 <script setup>
 import PillButton from '@/Components/Frontend/PillButton.vue';
+import { money } from '@/Composables/money';
 import { emphasize, fill, useBlock } from '@/Composables/pageContent';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
 import { computed } from 'vue';
@@ -9,7 +10,7 @@ import { computed } from 'vue';
  * (config shop.promo_coupon); pages hide the banner when there is no promo.
  */
 const props = defineProps({
-    // { code, badge: "15%" | "$5", min_subtotal, ends_at }
+    // { code, badge: "15%" | "৳50", min_subtotal, ends_at }
     promo: { type: Object, required: true },
     // Where "Get This Deal" leads (the Special Offers page itself links on to the shop).
     ctaRoute: { type: String, default: 'special-offers' },
@@ -23,7 +24,7 @@ const banner = useBlock('promo');
 // "Use code: SUMMER50 at checkout[ on orders over $30.00]. [Ends August 31, 2027.]"
 const codeLine = computed(() => {
     const { code, min_subtotal: min, ends_at: ends } = props.promo;
-    const minimum = min ? ` on orders over $${Number(min).toFixed(2)}` : '';
+    const minimum = min ? ` on orders over ${money(min)}` : '';
     return `Use code: ${code} at checkout${minimum}.${ends ? ` Ends ${ends}.` : ''}`;
 });
 </script>

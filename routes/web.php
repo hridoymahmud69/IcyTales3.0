@@ -6,12 +6,17 @@ use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\NewsletterController;
 use App\Http\Controllers\Frontend\PageController;
+use App\Http\Controllers\Frontend\PaymentController;
 use App\Http\Controllers\Frontend\ProductReviewController;
 use App\Http\Controllers\Frontend\ShopController;
 use App\Http\Controllers\Frontend\SpecialOffersController;
 use App\Http\Controllers\Frontend\WishlistController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Inertia\Inertia;
 
 // Route::get('/', function () {
@@ -80,7 +85,20 @@ Route::controller(CheckoutController::class)->prefix('checkout')->name('checkout
     Route::get('/', 'index')->name('index');
     Route::post('/', 'store')->middleware(['throttle:storefront-forms', 'honeypot'])->name('store');
     Route::get('/thank-you', 'thankYou')->name('thank-you');
+    Route::get('/payment-result', 'paymentResult')->name('payment-result');
 });
+
+// SSLCommerz callbacks: cross-site POSTs from the gateway, so no session, CSRF or Inertia
+// (see PaymentController).
+Route::controller(PaymentController::class)->prefix('payment/sslcommerz')->name('payment.sslcommerz.')
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, HandleInertiaRequests::class])
+    ->middleware('throttle:60,1')
+    ->group(function () {
+        Route::post('/success', 'success')->name('success');
+        Route::post('/fail', 'fail')->name('fail');
+        Route::post('/cancel', 'cancel')->name('cancel');
+        Route::post('/ipn', 'ipn')->name('ipn');
+    });
 
 require __DIR__.'/auth.php';
 require __DIR__.'/super_admin.php';

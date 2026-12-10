@@ -16,7 +16,10 @@ import {
     TableRow,
 } from '@/Components/ui/table';
 import { money } from '@/Composables/money';
-import { orderStatusTones } from '@/Composables/orderStatus';
+import {
+    orderStatusTones,
+    paymentStatusTones,
+} from '@/Composables/orderStatus';
 import useSearchAndSort from '@/Composables/useSearchAndSort';
 import { Link } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
@@ -26,6 +29,7 @@ const props = defineProps({
     filters: { type: Object, required: true },
     summary: { type: Object, required: true },
     statuses: { type: Object, required: true },
+    paymentStatuses: { type: Object, default: () => ({}) },
 });
 
 const extra = reactive({
@@ -168,6 +172,7 @@ const fieldClass =
                             @sort="updateSort"
                         />
                         <TableHead>Status</TableHead>
+                        <TableHead>Payment</TableHead>
                         <TableHead class="w-16"
                             ><span class="sr-only">Actions</span></TableHead
                         >
@@ -206,6 +211,15 @@ const fieldClass =
                             >
                         </TableCell>
                         <TableCell>
+                            <StatusBadge
+                                :tone="paymentStatusTones[order.payment_status]"
+                                >{{
+                                    paymentStatuses[order.payment_status] ??
+                                    order.payment_status
+                                }}</StatusBadge
+                            >
+                        </TableCell>
+                        <TableCell>
                             <RowActions
                                 :label="order.number"
                                 :view-url="
@@ -216,7 +230,7 @@ const fieldClass =
                     </TableRow>
                     <EmptyRow
                         v-if="orders.data.length === 0"
-                        :colspan="7"
+                        :colspan="8"
                         :text="
                             filtered
                                 ? 'No orders match these filters.'

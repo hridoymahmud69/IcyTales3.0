@@ -6,6 +6,7 @@ use App\Notifications\NewContactMessage;
 use App\Notifications\NewOrderPlaced;
 use App\Notifications\OrderConfirmation;
 use App\Notifications\OrderStatusChanged;
+use App\Support\Money;
 use Database\Seeders\ShopSeeder;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
@@ -88,7 +89,7 @@ it('sends the customer an order confirmation at checkout', function () {
         return $notifiable->routes['mail'] === 'ada@example.com'
             && $mail->subject === "Your IcyTales order {$notification->order->number} is confirmed"
             && str_contains($lines, "2 × {$product->name}")
-            && str_contains($lines, '**Total: $'.number_format((float) $notification->order->total, 2).'**')
+            && str_contains($lines, '**Total: '.Money::format($notification->order->total).'**')
             && str_contains($lines, '1 Cone St, Melbourne 3000, Australia');
     });
 });
