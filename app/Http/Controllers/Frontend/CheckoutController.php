@@ -119,6 +119,7 @@ class CheckoutController extends Controller
 
         return Inertia::render('Frontend/ThankYouPage', [
             'orderNumber' => $number,
+            'content' => Site::page('thank_you'),
         ]);
     }
 }

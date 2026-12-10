@@ -1,7 +1,10 @@
 <script setup>
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
+import { useBlock } from '@/Composables/pageContent';
 import { useSite } from '@/Composables/useSite';
 import { computed } from 'vue';
+
+const instagram = useBlock('instagram');
 
 const { site } = useSite();
 // Posts link to the Instagram profile from Site settings; without one they are plain images.
@@ -18,11 +21,10 @@ const posts = [1, 2, 3, 4, 5].map(
     >
         <div class="relative mx-auto max-w-[1447px] px-5 sm:px-[15px]">
             <SectionHeading
-                subtitle="Join our Instagram community for updates, special deals, and more!"
+                :text="instagram.heading"
+                :subtitle="instagram.subtitle"
                 subtitle-class="xl:mt-7"
-            >
-                Follow Us on <em>Instagram</em>
-            </SectionHeading>
+            />
 
             <div class="relative mt-10 xl:mt-[50px]">
                 <span

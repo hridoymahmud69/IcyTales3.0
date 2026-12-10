@@ -1,26 +1,16 @@
 <script setup>
 import CarouselDots from '@/Components/Frontend/CarouselDots.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
+import { usePageContent } from '@/Composables/pageContent';
 import { Star } from 'lucide-vue-next';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
-const testimonials = [
-    {
-        quote: 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur adipisci velit.',
-        name: 'Sophia Turner',
-        role: 'Happy Customer',
-    },
-    {
-        quote: 'Beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas as pernatur aut odit aut fugit, sed beatae vitae dicta ripiscing elit, sed do euismod tempor incidunt. Labore et dolore magna aliqua ut enim ad minim adipiscing elit, sed do euismod tempor incidunt aut labore.',
-        name: 'Kevin Andrew',
-        role: 'Happy Customer',
-    },
-    {
-        quote: 'Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.',
-        name: 'Emma Collins',
-        role: 'Happy Customer',
-    },
-];
+const content = usePageContent();
+
+const props = defineProps({
+    // Active testimonials marked "show on home" (admin > Content > Testimonials).
+    testimonials: { type: Array, required: true },
+});
 
 // Floating customer portraits around the quote (positions from the 1140px design grid).
 const avatars = [
@@ -34,12 +24,13 @@ const avatars = [
     { n: 8, w: 106, left: 925, top: 546 },
 ];
 
-const active = ref(1);
+// The design opens on the second quote.
+const active = ref(Math.min(1, props.testimonials.length - 1));
 let timer;
 const start = () => {
     clearInterval(timer);
     timer = setInterval(
-        () => (active.value = (active.value + 1) % testimonials.length),
+        () => (active.value = (active.value + 1) % props.testimonials.length),
         7000,
     );
 };
@@ -75,10 +66,10 @@ onBeforeUnmount(() => clearInterval(timer));
         </div>
 
         <div class="relative mx-auto max-w-[950px] px-5 sm:px-[15px]">
-            <SectionHeading>
-                Hear from Our <em>Happy</em><br class="hidden md:block" />
-                <em>Ice Cream</em> Lovers
-            </SectionHeading>
+            <SectionHeading
+                :text="content.testimonials_heading"
+                break-class="hidden md:block"
+            />
 
             <div
                 class="relative mx-auto mt-12 max-w-[840px] text-center xl:mt-[138px]"
@@ -94,7 +85,7 @@ onBeforeUnmount(() => clearInterval(timer));
                 <div class="relative grid">
                     <Transition
                         v-for="(item, index) in testimonials"
-                        :key="item.name"
+                        :key="item.id"
                         enter-from-class="opacity-0"
                         leave-to-class="opacity-0"
                         enter-active-class="transition-opacity duration-500"
@@ -117,16 +108,18 @@ onBeforeUnmount(() => clearInterval(timer));
                                     {{ item.name }}
                                 </p>
                                 <p
+                                    v-if="item.role"
                                     class="text-icy-body mt-2.5 text-[14px] leading-[14px]"
                                 >
                                     {{ item.role }}
                                 </p>
                                 <div
                                     class="mt-[18px] flex justify-center gap-[3px]"
-                                    aria-label="5 out of 5 stars"
+                                    role="img"
+                                    :aria-label="`${item.rating} out of 5 stars`"
                                 >
                                     <Star
-                                        v-for="s in 5"
+                                        v-for="s in item.rating"
                                         :key="s"
                                         class="fill-icy-star text-icy-star size-[13px]"
                                         :stroke-width="0"

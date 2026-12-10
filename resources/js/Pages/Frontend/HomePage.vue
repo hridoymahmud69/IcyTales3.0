@@ -20,6 +20,7 @@ defineProps({
     categories: { type: Array, required: true },
     // Promoted coupon for the Summer Special banner; null hides the banner.
     promo: { type: Object, default: null },
+    testimonials: { type: Array, default: () => [] },
 });
 
 const { addToCart } = useCart();
@@ -33,7 +34,10 @@ const { addToCart } = useCart();
     <CategoriesSection :categories="categories" />
     <SummerSpecial v-if="promo" :promo="promo" />
     <BestSellers :products="bestSellers" @add-to-cart="addToCart" />
-    <TestimonialsSection />
+    <TestimonialsSection
+        v-if="testimonials.length"
+        :testimonials="testimonials"
+    />
     <NewsletterSection />
     <InstagramSection />
 </template>

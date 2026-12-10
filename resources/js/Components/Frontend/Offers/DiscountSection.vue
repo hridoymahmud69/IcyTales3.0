@@ -3,7 +3,10 @@ import ProductCard from '@/Components/Frontend/ProductCard.vue';
 import ProductCarousel from '@/Components/Frontend/ProductCarousel.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
 
+import { usePageContent } from '@/Composables/pageContent';
 import { computed } from 'vue';
+
+const content = usePageContent();
 
 const props = defineProps({
     products: { type: Array, required: true },
@@ -20,9 +23,7 @@ const maxDiscount = computed(() =>
 <template>
     <section class="pt-20 pb-20 xl:pt-[142px] xl:pb-[162px]">
         <div class="mx-auto max-w-[1140px] px-5 sm:px-[15px]">
-            <SectionHeading
-                subtitle="Discover the favorites that keep our customers coming back for more."
-            >
+            <SectionHeading :subtitle="content.discount_subtitle">
                 <template v-if="maxDiscount">
                     Up to <em>{{ maxDiscount }}%</em> Discount
                 </template>
@@ -43,7 +44,7 @@ const maxDiscount = computed(() =>
                 </template>
             </ProductCarousel>
             <p v-else class="text-icy-body mt-10 text-center text-[18px]">
-                No offers are running right now — check back soon!
+                {{ content.empty_text }}
             </p>
         </div>
     </section>

@@ -7,6 +7,7 @@ use App\Http\Requests\Frontend\ContactMessageRequest;
 use App\Models\ContactMessage;
 use App\Notifications\NewContactMessage;
 use App\Support\AdminRecipients;
+use App\Support\Site;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
@@ -16,7 +17,7 @@ class ContactController extends Controller
 {
     public function show(): Response
     {
-        return Inertia::render('Frontend/ContactPage');
+        return Inertia::render('Frontend/ContactPage', ['content' => Site::page('contact')]);
     }
 
     public function store(ContactMessageRequest $request): RedirectResponse

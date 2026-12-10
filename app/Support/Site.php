@@ -17,6 +17,17 @@ class Site
         return app(SiteContentService::class)->get($group, $key, $default) ?? $default;
     }
 
+    /**
+     * Editable copy of one storefront page (group "page_<name>" of config/site_content.php),
+     * sent to the page as its `content` prop.
+     *
+     * @return array<string, mixed>
+     */
+    public static function page(string $name): array
+    {
+        return app(SiteContentService::class)->group('page_'.$name);
+    }
+
     public static function name(): string
     {
         return (string) (static::get('general.shop_name') ?: config('app.name'));

@@ -3,11 +3,17 @@ import NewsletterSection from '@/Components/Frontend/NewsletterSection.vue';
 import PageBanner from '@/Components/Frontend/PageBanner.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
 import TeamMemberCard from '@/Components/Frontend/TeamMemberCard.vue';
-import { teamMembers } from '@/Composables/teamMembers';
 import FrontendLayout from '@/Layouts/FrontendLayout.vue';
 import { Head } from '@inertiajs/vue3';
 
 defineOptions({ layout: FrontendLayout });
+
+defineProps({
+    // Page copy (admin > Content > Pages).
+    content: { type: Object, required: true },
+    // Active team members (admin > Content > Team).
+    team: { type: Array, required: true },
+});
 </script>
 
 <template>
@@ -17,16 +23,15 @@ defineOptions({ layout: FrontendLayout });
     <section class="pt-20 pb-20 xl:pt-[142px] xl:pb-[150px]">
         <div class="mx-auto max-w-[1140px] px-5 sm:px-[15px]">
             <SectionHeading
-                subtitle="Get to know the friendly faces behind your favorite flavors."
-            >
-                Our <em>Team</em> Members
-            </SectionHeading>
+                :text="content.heading"
+                :subtitle="content.subtitle"
+            />
 
             <div
                 class="mt-10 grid grid-cols-1 gap-x-[30px] gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:mt-[50px] xl:gap-y-[75px]"
             >
                 <TeamMemberCard
-                    v-for="member in teamMembers"
+                    v-for="member in team"
                     :key="member.id"
                     :member="member"
                 />

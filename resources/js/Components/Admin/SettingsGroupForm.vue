@@ -22,6 +22,8 @@ const props = defineProps({
     values: { type: Object, required: true },
     // [{ code, label }] for "coupon" fields
     coupons: { type: Array, default: () => [] },
+    // Where the form posts; defaults to the Site settings group route.
+    action: { type: String, default: null },
 });
 
 const entries = computed(() => Object.entries(props.fields));
@@ -57,7 +59,9 @@ const rowFields = (field) =>
     Object.entries(field.fields ?? {}).map(([key, sub]) => ({ key, ...sub }));
 
 const submit = () => {
-    form.post(route('super_admin.settings.update', props.group), {
+    const url =
+        props.action ?? route('super_admin.settings.update', props.group);
+    form.post(url, {
         preserveScroll: true,
         forceFormData: imageKeys.length > 0,
         onSuccess: () => {

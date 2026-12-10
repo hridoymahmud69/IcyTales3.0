@@ -1,5 +1,8 @@
 <script setup>
 import PillButton from '@/Components/Frontend/PillButton.vue';
+import { emphasize, usePageContent } from '@/Composables/pageContent';
+
+const content = usePageContent();
 </script>
 
 <template>
@@ -43,17 +46,12 @@ import PillButton from '@/Components/Frontend/PillButton.vue';
             <div class="relative lg:w-[46%] xl:w-[510px]">
                 <h2
                     class="font-berkshire text-[40px] leading-[1.07] text-white md:text-[52px] xl:text-[60px] xl:leading-16"
-                >
-                    Our Mission is to<br />
-                    Create Moments
-                </h2>
+                    v-html="emphasize(content.mission_heading)"
+                />
                 <p
                     class="mt-6 text-[17px] leading-[30px] text-white md:text-[20px] md:leading-8 xl:mt-[37px]"
                 >
-                    We strive to foster a welcoming and joyful environment where
-                    customers of all ages can gather, celebrate, and make
-                    lasting memories. Our commitment extends beyond serving
-                    great ice cream.
+                    {{ content.mission_text }}
                 </p>
                 <PillButton
                     href="#"

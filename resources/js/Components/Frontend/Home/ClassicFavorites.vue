@@ -2,6 +2,9 @@
 import ProductCard from '@/Components/Frontend/ProductCard.vue';
 import ProductCarousel from '@/Components/Frontend/ProductCarousel.vue';
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
+import { usePageContent } from '@/Composables/pageContent';
+
+const content = usePageContent();
 
 defineProps({ products: { type: Array, required: true } });
 defineEmits(['add-to-cart']);
@@ -29,10 +32,9 @@ defineEmits(['add-to-cart']);
         />
         <div class="relative mx-auto max-w-[1140px] px-5 sm:px-[15px]">
             <SectionHeading
-                subtitle="Check out our top products that our customers love."
-            >
-                Our <em>Classic</em> Favorites
-            </SectionHeading>
+                :text="content.favorites_heading"
+                :subtitle="content.favorites_subtitle"
+            />
             <ProductCarousel :items="products" class="mt-10 xl:mt-[50px]">
                 <template #default="{ item }">
                     <ProductCard

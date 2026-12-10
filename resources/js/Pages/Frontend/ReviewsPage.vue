@@ -9,48 +9,12 @@ import { Head } from '@inertiajs/vue3';
 
 defineOptions({ layout: FrontendLayout });
 
-const quote =
-    'est rui dolorem ipsum rui do sit amet, consectetur, adipise velit seu non numquam eiusm temora incidunt aut labore siner...';
-
-// The first three reviews are from the design; the rest fill the carousel's second page.
-const reviews = [
-    {
-        id: 1,
-        name: 'Kevin Andrew',
-        quote: `Quisuam ${quote}`,
-        avatar: '/assets/frontend/review/client-1.jpg',
-    },
-    {
-        id: 2,
-        name: 'Peri James',
-        quote: `Ruisuam ${quote}`,
-        avatar: '/assets/frontend/review/client-2.jpg',
-    },
-    {
-        id: 3,
-        name: 'Naurth Reough',
-        quote: `Nuisuam ${quote}`,
-        avatar: '/assets/frontend/review/client-3.jpg',
-    },
-    {
-        id: 4,
-        name: 'Sophia Turner',
-        quote: `Quisuam ${quote}`,
-        avatar: '/assets/frontend/common/avatar-1.png',
-    },
-    {
-        id: 5,
-        name: 'Emma Collins',
-        quote: `Ruisuam ${quote}`,
-        avatar: '/assets/frontend/common/avatar-3.png',
-    },
-    {
-        id: 6,
-        name: 'Liam Carter',
-        quote: `Nuisuam ${quote}`,
-        avatar: '/assets/frontend/common/avatar-5.png',
-    },
-];
+defineProps({
+    // Page copy (admin > Content > Pages).
+    content: { type: Object, required: true },
+    // Active testimonials marked "show on Reviews page".
+    reviews: { type: Array, required: true },
+});
 </script>
 
 <template>
@@ -60,11 +24,10 @@ const reviews = [
     <section class="pt-20 pb-20 xl:pt-[142px] xl:pb-[150px]">
         <div class="mx-auto max-w-[1140px] px-5 sm:px-[15px]">
             <SectionHeading
-                subtitle="Read testimonials from those who have enjoyed our artisan gelato."
+                :text="content.heading"
+                :subtitle="content.subtitle"
                 subtitle-class="xl:mt-5"
-            >
-                Hear From Our <em>Gelato</em><br />Enthusiasts
-            </SectionHeading>
+            />
 
             <ProductCarousel
                 :items="reviews"

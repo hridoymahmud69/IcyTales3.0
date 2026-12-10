@@ -1,40 +1,32 @@
 <script setup>
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
+import { usePageContent } from '@/Composables/pageContent';
+import { computed } from 'vue';
 
-const columns = [
-    [
-        {
-            title: 'Free Shipping',
-            text: 'Enjoy the convenience of free shipping on all orders!',
-            icon: 'commitment-icon-1.png',
-            size: [35, 35],
-            color: 'bg-icy-pink',
-        },
-        {
-            title: 'Unique Packaging',
-            text: 'Experience our commitment to uniqueness with every order.',
-            icon: 'commitment-icon-2.png',
-            size: [31, 31],
-            color: 'bg-icy-purple',
-        },
-    ],
-    [
-        {
-            title: '100% Money Back',
-            text: 'Rest assured with our money-back guarantee at any time.',
-            icon: 'commitment-icon-3.png',
-            size: [38, 30],
-            color: 'bg-icy-purple',
-        },
-        {
-            title: 'Fast Delivery',
-            text: 'Experience swift and efficiently reliable delivery with us',
-            icon: 'commitment-icon-4.png',
-            size: [32, 32],
-            color: 'bg-icy-pink',
-        },
-    ],
+// Icon and colour stay with each position; the wording comes from
+// admin > Content > Pages > Special Offers (up to four, two each side).
+const ICONS = [
+    { icon: 'commitment-icon-1.png', size: [35, 35], color: 'bg-icy-pink' },
+    { icon: 'commitment-icon-2.png', size: [31, 31], color: 'bg-icy-purple' },
+    { icon: 'commitment-icon-3.png', size: [38, 30], color: 'bg-icy-purple' },
+    { icon: 'commitment-icon-4.png', size: [32, 32], color: 'bg-icy-pink' },
 ];
+
+const content = usePageContent();
+
+const columns = computed(() => {
+    const items = (content.value.commitments ?? []).map((item, index) => ({
+        ...ICONS[index % ICONS.length],
+        ...item,
+    }));
+    return [items.slice(0, 2), items.slice(2, 4)];
+});
+
+const image = computed(
+    () =>
+        content.value.commitments_image ||
+        '/assets/frontend/offers/commitment-image.png',
+);
 </script>
 
 <template>
@@ -43,10 +35,9 @@ const columns = [
     >
         <div class="mx-auto max-w-[1140px] px-5 sm:px-[15px]">
             <SectionHeading
-                subtitle="Exceeding expectations with every promise we make."
-            >
-                Our <em>Commitments</em> to You
-            </SectionHeading>
+                :text="content.commitments_heading"
+                :subtitle="content.commitments_subtitle"
+            />
 
             <div
                 class="mt-10 grid gap-[28px] sm:grid-cols-2 lg:grid-cols-[255px_1fr_255px] lg:items-center xl:mt-[58px]"
@@ -95,7 +86,7 @@ const columns = [
                         class="absolute top-[70px] left-1/2 size-[456px] -translate-x-1/2 rounded-full bg-[#faebe1] max-xl:top-1/2 max-xl:size-[340px] max-xl:-translate-y-1/2"
                     />
                     <img
-                        src="/assets/frontend/offers/commitment-image.png"
+                        :src="image"
                         alt="Ice cream cone with strawberries and chocolate drizzle"
                         width="389"
                         height="644"

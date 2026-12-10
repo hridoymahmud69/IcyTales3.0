@@ -1,9 +1,16 @@
 <script setup>
 import SectionHeading from '@/Components/Frontend/SectionHeading.vue';
 import TeamMemberCard from '@/Components/Frontend/TeamMemberCard.vue';
-import { teamMembers } from '@/Composables/teamMembers';
+import { usePageContent } from '@/Composables/pageContent';
 import { ArrowLeft, ArrowRight } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+const content = usePageContent();
+
+defineProps({
+    // Active team members (admin > Content > Team).
+    team: { type: Array, required: true },
+});
 
 const track = ref(null);
 
@@ -26,10 +33,9 @@ const step = (direction) => {
     >
         <div class="mx-auto max-w-[1140px] px-5 sm:px-[15px]">
             <SectionHeading
-                subtitle="Get to know the friendly faces behind your favorite flavors."
-            >
-                Our <em>Team</em> Members
-            </SectionHeading>
+                :text="content.team_heading"
+                :subtitle="content.team_subtitle"
+            />
 
             <div class="relative mt-10 xl:mt-[50px]">
                 <div
@@ -37,7 +43,7 @@ const step = (direction) => {
                     class="icy-carousel -mx-[15px] flex snap-x snap-mandatory overflow-x-auto scroll-smooth"
                 >
                     <div
-                        v-for="member in teamMembers"
+                        v-for="member in team"
                         :key="member.id"
                         class="w-full shrink-0 snap-start px-[15px] sm:w-1/2 lg:w-1/3"
                     >

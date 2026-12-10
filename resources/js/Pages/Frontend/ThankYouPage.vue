@@ -8,6 +8,8 @@ import { ArrowLeft, Smile } from 'lucide-vue-next';
 defineOptions({ layout: FrontendLayout });
 
 defineProps({
+    // Page copy (admin > Content > Pages).
+    content: { type: Object, required: true },
     orderNumber: { type: String, required: true },
 });
 
@@ -31,14 +33,12 @@ const { href } = useSiteLinks();
             <h1
                 class="font-berkshire text-icy-heading mt-10 text-[64px] leading-none sm:text-[90px] xl:text-[120px]"
             >
-                Thank You!
+                {{ content.heading }}
             </h1>
             <p
                 class="text-icy-body mt-10 text-[18px] leading-[34px] sm:text-[22px]"
             >
-                We're delighted you've decided to treat yourself to our
-                delectable ice creams. Your order has been received and is now
-                being prepared with care.
+                {{ content.text }}
             </p>
             <p class="text-icy-ink mt-4 text-[16px]">
                 Order number:

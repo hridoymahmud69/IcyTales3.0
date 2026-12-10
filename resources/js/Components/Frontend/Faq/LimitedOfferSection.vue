@@ -1,6 +1,9 @@
 <script setup>
 import PillButton from '@/Components/Frontend/PillButton.vue';
+import { emphasize, fill, usePageContent } from '@/Composables/pageContent';
 import { useSiteLinks } from '@/Composables/useSiteLinks';
+
+const content = usePageContent();
 
 defineProps({
     // { code, badge } of the FAQ offer coupon (Site settings > Store).
@@ -58,22 +61,25 @@ const { href } = useSiteLinks();
             <div class="relative">
                 <h2
                     class="font-berkshire text-[64px] leading-none md:text-[88px] xl:text-[112px] xl:leading-[112px]"
-                >
-                    Limited<br />Time Offer!
-                </h2>
+                    v-html="emphasize(content.offer_heading)"
+                />
                 <p
                     class="mt-8 text-[22px] leading-[30px] md:text-[30px] xl:mt-10"
-                >
-                    Get
-                    <span class="text-[#ffd800]">{{ offer.badge }} Off</span>
-                    All Vegan Ice Creams!
-                </p>
+                    v-html="
+                        emphasize(
+                            fill(content.offer_text, { badge: offer.badge }),
+                            {
+                                emClass: 'text-[#ffd800] not-italic',
+                            },
+                        )
+                    "
+                />
                 <PillButton
                     :href="href('shop.index')"
                     color="purple"
                     class="shadow-icy-pink mt-9"
                 >
-                    Get This Deal
+                    {{ content.offer_button }}
                 </PillButton>
                 <p class="mt-6 text-[16px] leading-4">
                     Use code: {{ offer.code }} at checkout.

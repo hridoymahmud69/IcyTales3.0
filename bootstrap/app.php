@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RejectHoneypot;
+use App\Support\Site;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -101,7 +102,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            return Inertia::render('Frontend/NotFoundPage')
+            return Inertia::render('Frontend/NotFoundPage', ['content' => Site::page('not_found')])
                 ->toResponse($request)
                 ->setStatusCode(404);
         });
